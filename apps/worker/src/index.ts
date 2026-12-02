@@ -10,6 +10,7 @@ import { pushConfigured, readConfig } from "./env.ts";
 import { API_HEADERS, ApiError, errorResponse, json } from "./errors.ts";
 import { createIntake } from "./intake.ts";
 import { log } from "./log.ts";
+import { deleteMail, getMail, listMail } from "./mail.ts";
 import { deletePush, putPush } from "./push.ts";
 import { deleteReminder, listReminders, putReminder } from "./reminders.ts";
 import { readBody, Router, type Ctx, type Deps } from "./router.ts";
@@ -34,7 +35,10 @@ function buildRouter(): Router {
     .signed("GET", "/api/reminders", listReminders)
     .signed("PUT", "/api/reminders/:id", putReminder)
     .signed("DELETE", "/api/reminders/:id", deleteReminder)
-    .signed("POST", "/api/intake", createIntake);
+    .signed("POST", "/api/intake", createIntake)
+    .signed("GET", "/api/mail", listMail)
+    .signed("GET", "/api/mail/:id", getMail)
+    .signed("DELETE", "/api/mail/:id", deleteMail);
 }
 
 function config(c: Ctx): Response {

@@ -2,6 +2,7 @@
 
 import type { Urgency } from "@unpile/core";
 import { bytes, utcDayBefore } from "./db.ts";
+import { mailKey } from "./email.ts";
 import { pushConfigured, readConfig } from "./env.ts";
 import { log } from "./log.ts";
 import { sendPush, VapidSigner } from "./push.ts";
@@ -86,7 +87,23 @@ export async function sendDueReminders(env: Env, deps: Deps): Promise<void> {
   if (results.length > 0) log.event("push.sent", { sent, due: results.length });
 }
 
+/** Deletes sealed mail older than 30 days, object and row. */
+export async function expireMail(env: Env, deps: Deps): Promise<void> {
+  const cutoff = Math.floor(deps.now() / 1000) - MAIL_DAYS * 86_400;
+  const { results } = await env.DB.prepare(
+    "SELECT id, device_id FROM mail WHERE received_at < ?1 ORDER BY received_at LIMIT 500",
+  )
+    .bind(cutoff)
+    .all<{ id: string; device_id: string }>();
+  if (results.length === 0) return;
+  await env.MAIL.delete(results.map((m) => mailKey(m.device_id, m.id)));
+  await env.DB.batch(
+    results.map((m) => env.DB.prepare("DELETE FROM mail WHERE id = ?1").bind(m.id)),
+  );
+}
+
 export async function cleanUp(env: Env, deps: Deps): Promise<void> {
+  await expireMail(env, deps);
   const cutoff = utcDayBefore(deps.now(), USAGE_DAYS);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM usage_device WHERE day < ?1").bind(cutoff),
