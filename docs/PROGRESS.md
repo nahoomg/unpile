@@ -14,3 +14,20 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Exact next step:** the first thing the next session should do.
 
 ## Log
+
+### 2026-12-02 — Phase 0: repo, workspace, tooling, CI — session 1
+- **Done:** decisions recorded on main (`ad027d7`). Branch `phase-0-scaffold`: workspace, configs, `@unpile/core` base64url and version, Worker health/config with errors, event log and the D1 schema, the app shell with the empty state, PWA manifest, service worker, security headers and icons, the local Worker script, e2e fixtures and smoke spec, CI, docs and ADR 0002 (`3628cca`..`e1f6617`).
+- **Verification:** `pnpm install --frozen-lockfile` clean; `pnpm run check` exits 0 (projects core, web, worker; 14 tests); `pnpm run build` writes `index.html`, `sw.js` and `manifest.webmanifest`; `pnpm run e2e` 3 passed, 0 failed.
+- **Decisions and why:** SPEC §14 defaults taken (Unpile, `nahoomg`, en+de, default caps, MIT, push rule). No domain yet, so `<domain>` stays until Phase 5.
+- **Deviations from the spec:**
+  - Local Node is 24.22.3 (nvm default), not 26; `engines` allows `>=24` and CI uses `.nvmrc` 26.
+  - `@cloudflare/vitest-plugin` is `^1.10.1`: 1.10.2 (published 2026-12-01) fails pnpm 12's minimum release age, so per §12.1 the previous release is used. `wrangler` resolves to 4.169.1 for the same reason, so there is one workerd (1.20261127.1).
+  - `pnpm-workspace.yaml` also sets `tesseract.js: false` in `allowBuilds`; its postinstall only prints a donation message, and pnpm 12 fails installs with unreviewed build scripts.
+  - `apps/worker/vitest.config.ts` resolves `migrations` from the config file's URL: `readD1Migrations("./migrations")` resolved from the repo root when the root Vitest config runs.
+  - `eslint.config.js` gives `apps/web/src/sw.ts` and `packages/core/test/**` an explicit `project` (their tsconfigs aren't the nearest `tsconfig.json`, so the project service couldn't find them).
+  - `vite.config.ts` precaches `*.mjs`, `*.svg`, `*.png` and the manifest too (`globPatterns`), so the PDF worker and icons work offline.
+  - Planned commits 1–4 aren't individually green: the workspace passes `check` only once all three packages exist (commit 5). The web commit came before the e2e commit, because the smoke test needs the app.
+  - Playwright's Chromium installed without `--with-deps` (the system libraries were already present), so the human didn't need sudo.
+- **Open issues:** GitHub isn't set up yet. Creating the public repo, pushing, the merge-commit-only setting, CI on a PR and branch protection wait for the human's go-ahead.
+- **Usage:** not limited.
+- **Exact next step:** Phase 1 on `phase-1-identity` (stacked on `phase-0-scaffold` until the repo exists).
