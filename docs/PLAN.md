@@ -192,21 +192,21 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** photos and PDFs become stored documents with page images, text and word boxes. They're read on the device, with progress and clear errors.
 
 **Tasks**
-- [ ] `fixtures/letters/*.html`: the four letters in SPEC §15.1.
-- [ ] `scripts/make-fixtures.ts`, as in §15.1:
+- [x] `fixtures/letters/*.html`: the four letters in SPEC §15.1.
+- [x] `scripts/make-fixtures.ts`, as in §15.1:
   - PDFs, `.txt` files, the PNG and the scanned PDF;
   - `public/sample/brightwater-bill.png`;
   - the two `.eml` files;
   - the sample reading copy, only when `fixtures/model/brightwater-bill.json` exists.
 
   Run `pnpm run fixtures`, and commit the outputs.
-- [ ] `apps/web/src/lib/reading/`:
+- [x] `apps/web/src/lib/reading/`:
   - `image.ts` (§6.2) and `pdf.ts` (§6.3);
   - `ocr.ts` (§6.4): one lazily created worker, the languages from settings, and progress;
   - `text.ts` (§6.5): document text, spans, and the 12,000-character cut with its flag;
   - `pipeline.ts`: files in, a stored document out, with progress events and typed errors for the §6.1 limits.
-- [ ] Store documents and page images in IndexedDB.
-- [ ] UI:
+- [x] Store documents and page images in IndexedDB.
+- [x] UI:
   - `components/CaptureSheet.svelte`: **Take a photo**, **Choose a file**, **Try a sample letter**. The sample reads `/sample/brightwater-bill.png` through the same pipeline, with `eng` only;
   - the multi-page flow (**Add another page**, **Done**), `components/ProgressCard.svelte`, and error cards with **Try again** and **Discard**;
   - `components/DocumentView.svelte`: page images and a "Letter text" disclosure. Home lists read documents under "Letters" until Phase 4 turns them into items; the item page reuses DocumentView.
