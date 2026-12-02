@@ -1,6 +1,15 @@
 import { publicJwkFromRaw, toB64u } from "@unpile/core";
 import { describe, expect, it } from "vitest";
-import { makeApp, newDevice, register, registrationBody, signedRequest, urlOf } from "./helpers.ts";
+import {
+  FCM,
+  makeApp,
+  newDevice,
+  pushMessage,
+  register,
+  registrationBody,
+  signedRequest,
+  urlOf,
+} from "./helpers.ts";
 
 describe("AC1.2 device registration (server side)", () => {
   it("AC1.2 creates a device with 201, returns 200 and the same ID again", async () => {
@@ -155,5 +164,53 @@ describe("AC7.7 production guardrails for registration", () => {
     }
     const { call } = makeApp();
     expect((await call(new Request("http://unpile.test/api/__test/reminders"))).status).toBe(200);
+  });
+});
+
+describe("AC7.2 deleting a device", () => {
+  it("AC7.2 removes every row and sealed object, and the old keys then get 401", async () => {
+    const { call, env } = makeApp();
+    const device = await newDevice();
+    await register(call, device);
+    const signed = async (method: string, path: string, body?: unknown) =>
+      call(await signedRequest(device, method, path, body));
+    const address = (await (await signed("POST", "/api/intake")).json<{ address: string }>())
+      .address;
+    await signed("PUT", "/api/push", { endpoint: FCM, newMailPayload: await pushMessage() });
+    await signed("PUT", "/api/reminders/test", {
+      sendAt: 1_798_880_400,
+      payload: await pushMessage(),
+      ttl: 86400,
+      urgency: "normal",
+    });
+    await env.MAIL.put(
+      `mail/${device.id}/00000000-0000-4000-8000-000000000001`,
+      new Uint8Array([1]),
+    );
+    await env.DB.prepare(
+      "INSERT INTO mail (id, device_id, size, received_at) VALUES ('00000000-0000-4000-8000-000000000001', ?1, 1, 1)",
+    )
+      .bind(device.id)
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO usage_device (day, device_id, docs) VALUES ('2032-01-01', ?1, 3)",
+    )
+      .bind(device.id)
+      .run();
+    expect(address).toContain("@");
+
+    expect((await signed("DELETE", "/api/devices/me")).status).toBe(204);
+
+    for (const table of ["devices", "mail", "reminders", "intake", "usage_device"]) {
+      const column = table === "devices" ? "id" : "device_id";
+      const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?1`)
+        .bind(device.id)
+        .first<{ n: number }>();
+      expect(row?.n, table).toBe(0);
+    }
+    expect((await env.MAIL.list({ prefix: `mail/${device.id}/` })).objects).toEqual([]);
+    const after = await signed("GET", "/api/status");
+    expect(after.status).toBe(401);
+    expect(await after.json()).toMatchObject({ error: "unknown_device" });
   });
 });
