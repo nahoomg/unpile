@@ -116,3 +116,21 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** none beyond the human steps already listed.
 - **Usage:** not limited.
 - **Exact next step:** Phase 7 on `phase-7-release`.
+
+### 2026-12-02 — Phase 7: hardening, README, launch kit, release — session 1
+- **Done:** lazy-loaded mail parsing (`5410d95`); offline letters retry as soon as the device is back online (`38f6dc3`); the main-flow, accessibility and offline specs (`c006bc3`); the demo recording spec with `docs/media/demo.webm` and two README screenshots (`4fca98c`); NOTICE (`dae4cd0`); the v1 README (`da7c2c5`); launch drafts and the demo script (`43929e4`); version 1.0.0 and the changelog (`e12a909`); strings moved out of the service worker (`bc7c6de`).
+- **Verification:** SPEC §9.3 greps find nothing; `pnpm run check` exits 0 (247 tests); `pnpm run e2e` 26 passed, 1 skipped (the opt-in demo recorder), including all 14 §15.2 steps in `e2e/main-flow.spec.ts`, AC7.5 (axe) and AC7.6 (offline); `pnpm run build` writes an entry chunk of 79,618 bytes gzipped (budget 122,880). The five largest assets: `pdf.worker.min.mjs` 1.27 MB (lazy), `pdf.js` 444 KB (lazy), the entry `index.js` 233 KB (80 KB gzipped), `postal-mime.js` 86 KB (lazy), `src.js` (tesseract.js) 17 KB (lazy).
+- **Decisions and why:**
+  - The README shows two screenshots, and the GIF line is commented out until the GIF exists: Playwright's bundled ffmpeg can't write GIFs, and this machine has no system ffmpeg.
+  - The changelog uses the planned release date, 2026-12-21; change it if the tag lands on another day.
+  - The review ran inline (invariant greps, boundaries, outbound requests, strings); the `reviewer` subagent hasn't audited the repo yet.
+- **Deviations from the spec:** planned commit 2 is `perf(web): lazy-load mail parsing`, because OCR, pdf.js and image decoding were already lazy since Phase 2.
+- **Open issues (all human steps):**
+  - GitHub: create `nahoomg/unpile`, push, set merge-commit-only, open the phase PRs, protect `main` once CI has run (Phase 0).
+  - Cloudflare, VAPID, Turnstile and the contact address (SPEC §13.1, Phase 1), then `chore(worker): set production database and public keys`.
+  - The AC6.8 phone test on Android, a Linux desktop browser and iOS.
+  - Gemini billing and `pnpm run gemini:smoke` (Phase 3).
+  - A domain and Email Routing (Phase 5), then `chore(worker): set the intake domain`, replacing `<domain>` in the docs and the privacy contact.
+  - The demo GIF (`docs/launch/demo-script.md`), deploy, §15.3 on real devices, then tag v1.0.0 and the GitHub release.
+- **Usage:** not limited.
+- **Exact next step:** publish the repo and open the phase PRs, then the human's §13.1 setup.
