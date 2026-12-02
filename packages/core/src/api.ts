@@ -252,6 +252,25 @@ export function parseRemindersResponse(value: unknown): RemindersResponse | null
   return { reminders };
 }
 
+export function parseIntakeResponse(value: unknown): IntakeResponse | null {
+  const o = obj(value);
+  return o !== null && isStr(o.address) && /^[0-9a-z]{10}@\S+$/.test(o.address)
+    ? { address: o.address }
+    : null;
+}
+
+export function parseMailListResponse(value: unknown): MailListResponse | null {
+  const o = obj(value);
+  if (o === null || !Array.isArray(o.mail)) return null;
+  const mail: MailListResponse["mail"] = [];
+  for (const entry of o.mail) {
+    const m = obj(entry);
+    if (m === null || !isStr(m.id) || !isInt(m.size) || !isInt(m.receivedAt)) return null;
+    mail.push({ id: m.id, size: m.size, receivedAt: m.receivedAt });
+  }
+  return { mail };
+}
+
 export function parseErrorBody(value: unknown): ErrorBody | null {
   const o = obj(value);
   if (o === null || !isStr(o.error)) return null;

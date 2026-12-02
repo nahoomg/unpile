@@ -25,6 +25,7 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "fake-indexeddb": "^6.2.8",
+    "happy-dom": "^21.0.4",
     "svelte": "^5.59.2",
     "svelte-check": "^4.7.9",
     "vite": "^8.4.0",
