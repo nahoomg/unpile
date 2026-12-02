@@ -4,9 +4,11 @@ import { MAX_TEXT_CHARS, VERSION } from "@unpile/core";
 import { requireDevice } from "./auth.ts";
 import { runCron } from "./cron.ts";
 import { registerDevice } from "./devices.ts";
+import { handleEmail } from "./email.ts";
 import { extract } from "./extract.ts";
 import { pushConfigured, readConfig } from "./env.ts";
 import { API_HEADERS, ApiError, errorResponse, json } from "./errors.ts";
+import { createIntake } from "./intake.ts";
 import { log } from "./log.ts";
 import { deletePush, putPush } from "./push.ts";
 import { deleteReminder, listReminders, putReminder } from "./reminders.ts";
@@ -31,7 +33,8 @@ function buildRouter(): Router {
     .signed("DELETE", "/api/push", deletePush)
     .signed("GET", "/api/reminders", listReminders)
     .signed("PUT", "/api/reminders/:id", putReminder)
-    .signed("DELETE", "/api/reminders/:id", deleteReminder);
+    .signed("DELETE", "/api/reminders/:id", deleteReminder)
+    .signed("POST", "/api/intake", createIntake);
 }
 
 function config(c: Ctx): Response {
@@ -85,8 +88,8 @@ export function createApp(deps: Deps) {
       return env.ASSETS.fetch(req);
     },
 
-    async email() {
-      // Phase 5 adds intake.
+    async email(message: ForwardableEmailMessage, env: Env, exec: ExecutionContext): Promise<void> {
+      await handleEmail(message, env, exec, deps);
     },
 
     async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
