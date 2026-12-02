@@ -84,7 +84,7 @@
 <section class="card stack" aria-labelledby="notify-title">
   <h2 id="notify-title">{S.notificationsTitle}</h2>
   {#if availability === null}
-    <p role="status">{S.checking}</p>
+    <p role="status">{S.loading}</p>
   {:else if availability === "ios-install"}
     <p>{S.iosInstallTitle}</p>
     <ol>
