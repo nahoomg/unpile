@@ -2,6 +2,7 @@
 
 import { concatBytes, utf8 } from "./b64.ts";
 import { hkdfSha256 } from "./hash.ts";
+import { ecdhSecret, exportRawKey, generateEcdhKeyPair } from "./webcrypto.ts";
 
 export const RECORD_SIZE = 4096;
 
@@ -19,12 +20,9 @@ export interface EncryptOptions {
   senderKeyPair?: SenderKeyPair;
 }
 
-const ECDH = { name: "ECDH", namedCurve: "P-256" } as const;
-
 async function ephemeralKeyPair(): Promise<SenderKeyPair> {
-  const pair = await crypto.subtle.generateKey(ECDH, true, ["deriveBits"]);
-  const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
-  return { privateKey: pair.privateKey, publicKey };
+  const pair = await generateEcdhKeyPair();
+  return { privateKey: pair.privateKey, publicKey: await exportRawKey(pair.publicKey) };
 }
 
 export async function encryptPushPayload(
@@ -36,10 +34,7 @@ export async function encryptPushPayload(
   if (uaPublic.length !== 65) throw new Error("uaPublic must be 65 bytes");
   if (authSecret.length !== 16) throw new Error("authSecret must be 16 bytes");
   const sender = opts.senderKeyPair ?? (await ephemeralKeyPair());
-  const uaKey = await crypto.subtle.importKey("raw", Uint8Array.from(uaPublic), ECDH, false, []);
-  const ecdh = new Uint8Array(
-    await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, sender.privateKey, 256),
-  );
+  const ecdh = await ecdhSecret(sender.privateKey, uaPublic);
   const keyInfo = concatBytes(
     utf8("WebPush: info"),
     new Uint8Array([0]),
