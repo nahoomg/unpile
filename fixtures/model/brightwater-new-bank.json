@@ -1,0 +1,42 @@
+{
+  "match": [
+    "brightwater utilities",
+    "4502-0107"
+  ],
+  "result": {
+    "language": "en",
+    "documentType": "bill",
+    "sender": {
+      "value": "Brightwater Utilities Ltd",
+      "quote": "Brightwater Utilities Ltd"
+    },
+    "summary": "Gas bill for November 2026: pay €126.50 by 10 January 2027. The letter says the bank details changed.",
+    "actions": [
+      {
+        "kind": "pay",
+        "title": "Pay the November gas bill",
+        "payee": {
+          "value": "Brightwater Utilities Ltd",
+          "quote": "Brightwater Utilities Ltd"
+        },
+        "amount": {
+          "value": "126.50",
+          "currency": "EUR",
+          "quote": "Amount due: €126.50"
+        },
+        "dueDate": {
+          "value": "2027-01-10",
+          "quote": "Please pay by 10 January 2027."
+        },
+        "iban": {
+          "value": "GB33BUKB20201555555555",
+          "quote": "IBAN: GB33 BUKB 2020 1555 5555 55"
+        },
+        "reference": {
+          "value": "4502-0107",
+          "quote": "Reference: 4502-0107"
+        }
+      }
+    ]
+  }
+}
