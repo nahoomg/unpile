@@ -1,0 +1,16 @@
+Brightwater Utilities Ltd
+1 Example Quay, Dublin 2, Ireland
+
+Alex Murphy
+14 Sample Street
+Cork
+
+Date: 18 January 2027
+Payment reminder
+Invoice number: 4471-0093
+
+We have not received your payment of €84.20 for invoice 4471-0093.
+Please pay by 28 January 2027.
+
+IBAN: IE29 AIBK 9311 5212 3456 78
+Reference: 4471-0093

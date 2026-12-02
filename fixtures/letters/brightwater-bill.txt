@@ -1,0 +1,22 @@
+Brightwater Utilities Ltd
+1 Example Quay, Dublin 2, Ireland
+
+Alex Murphy
+14 Sample Street
+Cork
+
+Invoice date: 15 December 2026
+Invoice number: 4471-0093
+Customer number: 558120
+
+Your electricity bill for November 2026
+
+Amount due: €84.20
+Please pay by 14 January 2027.
+
+Pay by bank transfer:
+IBAN: IE29 AIBK 9311 5212 3456 78
+BIC: AIBKIE2D
+Reference: 4471-0093
+
+Questions? Write to billing@brightwater.example
