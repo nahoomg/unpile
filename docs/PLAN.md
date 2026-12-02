@@ -239,26 +239,26 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** `POST /api/extract` returns valid results from Gemini or the fixture model, within the per-device and global budgets. Core parses amounts, dates, IBANs and references, and runs basic mode.
 
 **Tasks**
-- [ ] `packages/core`:
+- [x] `packages/core`:
   - `schema.ts` (§5.1: types and `EXTRACTION_SCHEMA`) and `validate.ts` (`parseExtraction`);
   - `prompt.ts` (`SYSTEM_INSTRUCTION` and the user text) and `gemini.ts` (§5.2: build, parse and cost);
   - `civil-date.ts`, and `parse/amount.ts`, `parse/date.ts`, `parse/iban.ts` and `parse/reference.ts` (§5.4);
   - `basic.ts` (§5.6);
   - `test/letters.ts`: the §15.1 letter texts as constants, so this phase doesn't depend on Phase 2's files.
-- [ ] `apps/worker`:
+- [x] `apps/worker`:
   - `budget.ts` (§5.7);
   - `gemini-client.ts`: fetch with the timeout and one retry, through `deps.fetch`;
   - `fixture-model.ts`: imports `fixtures/model/*.json` and matches as in §15.1;
   - `extract.ts`: the route, validation, the §4.3 error mapping and refunds, and `log.event("extract.ok", { inputTokens, outputTokens, ms })`;
   - `ai` in `GET /api/status`, from the budget (§4.4);
   - the §9.5 guardrails for extraction.
-- [ ] `fixtures/model/*.json`: the five files in SPEC §15.1.
-- [ ] `scripts/gemini-smoke.ts`:
+- [x] `fixtures/model/*.json`: the five files in SPEC §15.1.
+- [x] `scripts/gemini-smoke.ts`:
   - reads `GEMINI_API_KEY` from the environment;
   - sends `fixtures/letters/brightwater-bill.txt` if it exists, otherwise the bill constant from `packages/core/test/letters.ts`;
   - prints the result JSON, token usage and cost;
   - with `--record`, writes `fixtures/model/recorded/brightwater-bill.json` and prints each field that differs from the fixture.
-- [ ] `docs/adr/0004-extract-with-gemini-flash-lite-and-check-every-field.md`.
+- [x] `docs/adr/0004-extract-with-gemini-flash-lite-and-check-every-field.md`.
 - [ ] Ask the human to run SPEC §13.1's Phase 3 step and paste the smoke output. If the request shape is rejected, apply the §5.2 fallback in this phase, or record it for the next session.
 
 **Acceptance criteria:**

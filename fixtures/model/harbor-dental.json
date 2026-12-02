@@ -1,0 +1,24 @@
+{
+  "match": [
+    "harbor dental"
+  ],
+  "result": {
+    "language": "en",
+    "documentType": "appointment",
+    "sender": {
+      "value": "Harbor Dental",
+      "quote": "Harbor Dental"
+    },
+    "summary": "Reminder of a dental check-up on 12 January 2027 at 10:30.",
+    "actions": [
+      {
+        "kind": "attend",
+        "title": "Dental check-up at 10:30",
+        "dueDate": {
+          "value": "2027-01-12",
+          "quote": "12 January 2027"
+        }
+      }
+    ]
+  }
+}

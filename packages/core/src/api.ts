@@ -2,6 +2,10 @@
 // Validators return the typed value or null, and ignore unknown fields.
 
 import { fromB64u } from "./b64.ts";
+import type { Usage } from "./gemini.ts";
+import type { Locale } from "./prompt.ts";
+import type { Extraction } from "./schema.ts";
+import { parseExtraction } from "./validate.ts";
 import { isP256Point, rawFromPublicJwk, type PublicJwk } from "./keys.ts";
 import { looksLikePushMessage } from "./webpush.ts";
 
@@ -76,6 +80,20 @@ export interface MailListResponse {
   mail: Array<{ id: string; size: number; receivedAt: number }>;
 }
 
+export type ExtractSource = "camera" | "file" | "email" | "sample";
+
+export interface ExtractRequest {
+  text: string;
+  locale: Locale;
+  source: ExtractSource;
+}
+
+export interface ExtractResponse {
+  result: Extraction;
+  usage: Usage;
+}
+
+export const MAX_TEXT_CHARS = 12_000;
 export const MAX_PUSH_MESSAGE_BYTES = 4096;
 export const MAX_PUSH_PLAINTEXT_BYTES = 3000;
 export const REMINDER_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -240,4 +258,30 @@ export function parseErrorBody(value: unknown): ErrorBody | null {
   const body: ErrorBody = { error: o.error, message: isStr(o.message) ? o.message : "" };
   if (isInt(o.retryAfter)) body.retryAfter = o.retryAfter;
   return body;
+}
+
+/** Returns the request, `too_long` for text over 12,000 characters, or null. */
+export function parseExtractRequest(value: unknown): ExtractRequest | "too_long" | null {
+  const o = obj(value);
+  if (o === null || !isStr(o.text)) return null;
+  if (o.text.length > MAX_TEXT_CHARS) return "too_long";
+  if (o.text.trim() === "") return null;
+  const { locale, source } = o;
+  if (locale !== "en" && locale !== "de") return null;
+  if (source !== "camera" && source !== "file" && source !== "email" && source !== "sample") {
+    return null;
+  }
+  return { text: o.text, locale, source };
+}
+
+export function parseExtractResponse(value: unknown): ExtractResponse | null {
+  const o = obj(value);
+  const usage = obj(o?.usage);
+  if (o === null || usage === null) return null;
+  const parsed = parseExtraction(o.result);
+  if (!parsed.ok || !isInt(usage.inputTokens) || !isInt(usage.outputTokens)) return null;
+  return {
+    result: parsed.value,
+    usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
+  };
 }
