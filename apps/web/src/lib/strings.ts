@@ -132,6 +132,37 @@ export const S = {
   privateModeExplain:
     "Keep letters fully on this device. Unpile reads them with basic rules instead of AI, so please check the fields.",
 
+  // Reminders (SPEC §7.4)
+  remindDueIn: "Due in {n} days: {payee}",
+  remindDueTomorrow: "Due tomorrow: {payee}",
+  remindDueToday: "Due today: {payee}",
+  remindRef: "ref {reference}",
+  digestOne: "This week: 1 thing due",
+  digestMany: "This week: {n} things due",
+  remindTitle: "Remind me",
+  remind3: "3 days before",
+  remind1: "1 day before",
+  remind0: "On the day",
+  remindPick: "Pick a date and time",
+  remindPickLabel: "Date and time",
+  remindSet: "Set reminder",
+  remindScheduled: "Reminder set for {when}.",
+  remindersFor: "Reminders",
+  remindNeedsNotifications: "Turn on notifications in Settings to get reminders on this device.",
+  remindIosInstall:
+    "On iPhone, reminders need Unpile on your Home Screen. You can still add a calendar event.",
+  remindNotConfigured:
+    "Notifications aren't set up on this server. You can still add a calendar event.",
+  remindDenied: "Notifications are blocked for Unpile. You can still add a calendar event.",
+  remindPast: "That time has already passed.",
+  calendarNoDate: "This item has no due date for a calendar event.",
+  reminderDaysTitle: "Remind me before things are due",
+  autoReminders: "Remind me automatically",
+  digestTitle: "Weekly digest",
+  digestOff: "Off",
+  digestSun: "Sunday 18:00",
+  digestMon: "Monday 08:00",
+
   // Settings → Notifications
   notificationsTitle: "Notifications",
   notificationsOff: "Notifications are off.",
