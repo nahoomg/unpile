@@ -33,6 +33,8 @@ export interface Failure {
   files: File[];
   source: DocumentSource;
   message: string;
+  /** Set for forwarded mail that couldn't be imported; it stays on the server. */
+  mailId?: string;
 }
 
 export type Notice = "ai_paused" | "offline";

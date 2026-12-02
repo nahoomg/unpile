@@ -8,6 +8,8 @@ export const ui = $state({
   notice: null as Notice | null,
   online: typeof navigator === "undefined" ? true : navigator.onLine,
   updateReady: false,
+  /** The private forwarding address, when intake is on. */
+  intakeAddress: null as string | null,
   /** Bumped whenever stored documents or items change. */
   version: 0,
 });

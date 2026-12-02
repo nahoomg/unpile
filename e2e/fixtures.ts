@@ -1,7 +1,9 @@
 // Shared Playwright fixtures (SPEC §12.4): a fixed clock, a collector that fails the test on any
 // console error, CSP violation or page error, and a recorder of every request URL.
 
+import { execFile } from "node:child_process";
 import { createECDH, type ECDH } from "node:crypto";
+import { promisify } from "node:util";
 import {
   test as base,
   expect,
@@ -137,6 +139,25 @@ export async function testReminders(request: APIRequestContext): Promise<TestRem
   const res = await request.get("/api/__test/reminders");
   expect(res.status()).toBe(200);
   return ((await res.json()) as { rows: TestReminderRow[] }).rows;
+}
+
+/** Runs scripts/send-mail.ts against the local Worker. */
+export async function sendMail(
+  file: string,
+  to: string,
+): Promise<{ code: number; output: string }> {
+  try {
+    const { stdout } = await promisify(execFile)("node", [
+      "scripts/send-mail.ts",
+      file,
+      "--to",
+      to,
+    ]);
+    return { code: 0, output: stdout.trim() };
+  } catch (err) {
+    const e = err as { code?: number; stdout?: string };
+    return { code: e.code ?? 1, output: (e.stdout ?? "").trim() };
+  }
 }
 
 export function hexOf(text: string): string {

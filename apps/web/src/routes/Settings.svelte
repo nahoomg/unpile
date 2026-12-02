@@ -10,7 +10,9 @@
     PushError,
     type PushAvailability,
   } from "../lib/push.ts";
+  import { IntakeError, refreshIntakeAddress, turnOnIntake } from "../lib/intake.ts";
   import { sendTestNotification } from "../lib/reminders.ts";
+  import { ui } from "../lib/ui.svelte.ts";
   import { S } from "../lib/strings.ts";
 
   type NotifyState = "loading" | "off" | "on" | "turning-on" | "not-configured";
@@ -21,6 +23,10 @@
   let testSent = $state(false);
   let code: string | null = $state(null);
   let codeSaved = $state(false);
+  type EmailState = "off" | "creating" | "on" | "not-configured";
+  let email: EmailState = $state("off");
+  let emailError = $state("");
+  let addressCopied = $state(false);
   let ocrLangs: OcrLangs = $state("eng+deu");
   let privateMode = $state(false);
 
@@ -29,6 +35,14 @@
       const settings = await getSettings();
       ocrLangs = settings.ocrLangs;
       privateMode = settings.privateMode;
+      ui.intakeAddress = settings.intakeAddress;
+      email = settings.intakeAddress === null ? "off" : "on";
+      void refreshIntakeAddress()
+        .then((address) => {
+          ui.intakeAddress = address;
+          if (address !== null) email = "on";
+        })
+        .catch(() => undefined);
       availability = await pushAvailability();
       const identity = await getIdentity();
       codeSaved = identity?.codeSavedAt != null;
@@ -72,6 +86,28 @@
     } catch {
       notifyError = S.notificationsFailed;
     }
+  }
+
+  async function turnOnEmail(): Promise<void> {
+    emailError = "";
+    email = "creating";
+    try {
+      ui.intakeAddress = await turnOnIntake();
+      email = "on";
+    } catch (err) {
+      if (err instanceof IntakeError && err.reason === "not_configured") {
+        email = "not-configured";
+      } else {
+        email = "off";
+        emailError = S.emailFailed;
+      }
+    }
+  }
+
+  async function copyAddress(): Promise<void> {
+    if (ui.intakeAddress === null) return;
+    await navigator.clipboard.writeText(ui.intakeAddress);
+    addressCopied = true;
   }
 
   async function saveReading(): Promise<void> {
@@ -121,6 +157,27 @@
   {/if}
   {#if notifyError !== ""}
     <p class="error" role="alert">{notifyError}</p>
+  {/if}
+</section>
+
+<section class="card stack" aria-labelledby="email-title">
+  <h2 id="email-title">{S.emailTitle}</h2>
+  {#if email === "on" && ui.intakeAddress !== null}
+    <p>{S.emailExplain}</p>
+    <p class="code" data-testid="intake-address">{ui.intakeAddress}</p>
+    <button class="btn" type="button" onclick={copyAddress}>
+      {addressCopied ? S.copied : S.copy}
+    </button>
+  {:else if email === "creating"}
+    <p role="status">{S.emailCreating}</p>
+  {:else if email === "not-configured"}
+    <p>{S.emailNotSetUp}</p>
+  {:else}
+    <p>{S.emailOff}</p>
+    <button class="btn primary" type="button" onclick={turnOnEmail}>{S.emailTurnOn}</button>
+  {/if}
+  {#if emailError !== ""}
+    <p class="error" role="alert">{emailError}</p>
   {/if}
 </section>
 

@@ -5,7 +5,9 @@
   import Restore from "./routes/Restore.svelte";
   import Settings from "./routes/Settings.svelte";
   import { appEnv } from "./lib/env.ts";
+  import { getSettings } from "./lib/db.ts";
   import { processOutbox } from "./lib/flow.ts";
+  import { checkMail, refreshIntakeAddress } from "./lib/intake.ts";
   import { syncSubscription } from "./lib/push.ts";
   import { navigate, parseHash, type Route } from "./lib/router.ts";
   import { S } from "./lib/strings.ts";
@@ -20,6 +22,7 @@
     };
     const retry = (): void => {
       void processOutbox(hooks, appEnv).catch(() => undefined);
+      void checkMail(hooks, appEnv, { auto: true }).catch(() => undefined);
     };
     const onOnline = (): void => {
       ui.online = true;
@@ -36,7 +39,10 @@
     window.addEventListener("offline", onOffline);
     document.addEventListener("visibilitychange", onVisible);
     void syncSubscription().catch(() => undefined);
-    retry();
+    void getSettings().then((settings) => {
+      ui.intakeAddress = settings.intakeAddress;
+      retry();
+    });
     return () => {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("online", onOnline);
@@ -49,6 +55,24 @@
 <header class="top">
   <a class="wordmark" href="#/">{S.appName}</a>
   <span class="spacer"></span>
+  {#if ui.intakeAddress !== null}
+    <button
+      class="btn small"
+      type="button"
+      onclick={() => {
+        void checkMail(hooks, appEnv).catch(() => {
+          hooks.failed({
+            id: crypto.randomUUID(),
+            files: [],
+            source: "email",
+            message: S.mailCheckFailed,
+          });
+        });
+      }}
+    >
+      {S.checkMail}
+    </button>
+  {/if}
   <a class="icon-link" href="#/settings" aria-label={S.settings}>
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <path
@@ -71,6 +95,12 @@
     <Restore
       onRestored={() => {
         navigate({ name: "home" });
+        void refreshIntakeAddress()
+          .then((address) => {
+            ui.intakeAddress = address;
+            return checkMail(hooks, appEnv);
+          })
+          .catch(() => undefined);
       }}
     />
   {:else}
