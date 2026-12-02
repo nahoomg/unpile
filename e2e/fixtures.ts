@@ -17,11 +17,13 @@ export const ORIGIN = "http://127.0.0.1:8787";
 export interface Watch {
   errors: string[];
   requests: string[];
+  /** Resource URLs whose HTTP error responses the test provokes on purpose. */
+  expectedHttpErrors: RegExp[];
 }
 
 /** Records requests and problems for a context and its pages. Use it for extra contexts too. */
 export async function watchContext(context: BrowserContext): Promise<Watch> {
-  const watch: Watch = { errors: [], requests: [] };
+  const watch: Watch = { errors: [], requests: [], expectedHttpErrors: [] };
   context.on("request", (req) => {
     watch.requests.push(req.url());
   });
@@ -32,7 +34,12 @@ export async function watchContext(context: BrowserContext): Promise<Watch> {
   });
   const attach = (page: Page): void => {
     page.on("console", (msg) => {
-      if (msg.type() === "error") watch.errors.push(`console: ${msg.text()}`);
+      if (msg.type() !== "error") return;
+      const url = msg.location().url;
+      const expected =
+        msg.text().startsWith("Failed to load resource: the server responded with a status of") &&
+        watch.expectedHttpErrors.some((re) => re.test(url));
+      if (!expected) watch.errors.push(`console: ${msg.text()} (${url})`);
     });
     page.on("pageerror", (err) => {
       watch.errors.push(`pageerror: ${err.message}`);
