@@ -3,16 +3,13 @@
 import type { PushState, StatusResponse } from "@unpile/core";
 import { aiStatus } from "./budget.ts";
 import { json } from "./errors.ts";
+import { deviceToken } from "./intake.ts";
 import type { AuthedCtx } from "./router.ts";
 
 export async function intakeAddress(c: AuthedCtx): Promise<string | null> {
   if (c.cfg.intakeDomain === "") return null;
-  const row = await c.env.DB.prepare(
-    "SELECT token FROM intake WHERE device_id = ?1 AND revoked_at IS NULL ORDER BY created_at LIMIT 1",
-  )
-    .bind(c.device.id)
-    .first<{ token: string }>();
-  return row === null ? null : `${row.token}@${c.cfg.intakeDomain}`;
+  const token = await deviceToken(c.env.DB, c.device.id);
+  return token === null ? null : `${token}@${c.cfg.intakeDomain}`;
 }
 
 export async function getStatus(c: AuthedCtx): Promise<Response> {
