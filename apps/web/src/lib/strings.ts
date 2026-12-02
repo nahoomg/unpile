@@ -132,6 +132,111 @@ export const S = {
   privateModeExplain:
     "Keep letters fully on this device. Unpile reads them with basic rules instead of AI, so please check the fields.",
 
+  // Reminders (SPEC §7.4)
+  remindDueIn: "Due in {n} days: {payee}",
+  remindDueTomorrow: "Due tomorrow: {payee}",
+  remindDueToday: "Due today: {payee}",
+  remindRef: "ref {reference}",
+  digestOne: "This week: 1 thing due",
+  digestMany: "This week: {n} things due",
+  remindTitle: "Remind me",
+  remind3: "3 days before",
+  remind1: "1 day before",
+  remind0: "On the day",
+  remindPick: "Pick a date and time",
+  remindPickLabel: "Date and time",
+  remindSet: "Set reminder",
+  remindScheduled: "Reminder set for {when}.",
+  remindersFor: "Reminders",
+  remindNeedsNotifications: "Turn on notifications in Settings to get reminders on this device.",
+  remindIosInstall:
+    "On iPhone, reminders need Unpile on your Home Screen. You can still add a calendar event.",
+  remindNotConfigured:
+    "Notifications aren't set up on this server. You can still add a calendar event.",
+  remindDenied: "Notifications are blocked for Unpile. You can still add a calendar event.",
+  remindPast: "That time has already passed.",
+  calendarNoDate: "This item has no due date for a calendar event.",
+  reminderDaysTitle: "Remind me before things are due",
+  autoReminders: "Remind me automatically",
+  digestTitle: "Weekly digest",
+  digestOff: "Off",
+  digestSun: "Sunday 18:00",
+  digestMon: "Monday 08:00",
+
+  // Settings → Backup, storage, AI, delete, about
+  backupTitle: "Backup",
+  backupNote:
+    "Your letters and items live only on this device. Export a backup to keep a copy; only your recovery code can open it.",
+  exportBackup: "Export",
+  importBackup: "Import",
+  backupImported: "Backup restored.",
+  wrongBackup: "This backup belongs to a different recovery code.",
+  invalidBackup: "This file isn't an Unpile backup.",
+  storageTitle: "Storage",
+  storageUsed: "{mb} MB used on this device.",
+  storagePersistent: "This browser keeps Unpile's data until you delete it.",
+  storageNotPersistent: "This browser may clear Unpile's data if the device runs low on space.",
+  storageUnknown: "This browser doesn't report storage use.",
+  aiTitle: "AI reading",
+  aiOk: "AI reading is on. {n} letters left today on this device.",
+  aiLow: "AI reading is running low today. {n} letters left on this device.",
+  aiPausedStatus: "AI reading is paused for today. Letters are read on this device until tomorrow.",
+  aiPrivate: "Private mode is on, so letters are read on this device only.",
+  aiNotYet: "AI reading starts with your first letter.",
+  aiUnavailable: "Unpile couldn't check AI reading right now.",
+  deleteTitle: "Delete everything",
+  deleteExplain:
+    "Removes your letters, items, reminders, backup key and email address from this device and from the server.",
+  deleteEverything: "Delete everything",
+  deleteEverythingConfirm:
+    "Delete all letters, items, reminders and your email address, here and on the server? This can't be undone.",
+  deleteFailed:
+    "Unpile couldn't reach the server, so nothing was deleted. Try again when you're online.",
+  aboutTitle: "About",
+  aboutVersion: "Unpile version {version}",
+  sourceCode: "Source code",
+  privacy: "Privacy",
+  sourceUrl: "https://github.com/nahoomg/unpile",
+
+  // Privacy (SPEC §9.6)
+  privacyTitle: "Privacy",
+  privacyIntro: "Unpile reads your letters on your device. Here is exactly what goes where.",
+  privacyPoints: [
+    {
+      title: "On your device",
+      text: "Your photos and PDFs, the text read from them, your items, the text of your reminders, and your recovery code.",
+    },
+    {
+      title: "On the server",
+      text: "Your device's public keys, its push endpoint, encrypted mail for up to 30 days, encrypted reminders until they're sent, daily usage counts, timestamps and sizes. No names, no contacts, and no letter content in plaintext.",
+    },
+    {
+      title: "AI reading",
+      text: "The letter's text, never the image, passes through Unpile's server to Google's Gemini API on a paid plan. Google doesn't use it to improve its products, and keeps it for a limited time for abuse monitoring. Private mode turns AI reading off.",
+    },
+    {
+      title: "Email forwarding",
+      text: "Cloudflare receives the message, and Unpile encrypts it to your device straight away.",
+    },
+    {
+      title: "Notifications",
+      text: "Encrypted on your device. Push services see only ciphertext.",
+    },
+    { title: "None of these", text: "No accounts, ads, analytics or trackers." },
+    {
+      title: "Deleting",
+      text: "Settings → Delete everything removes your data from this device and from the server immediately.",
+    },
+    {
+      title: "Open source",
+      text: "The code is public at https://github.com/nahoomg/unpile. To report a security problem, see SECURITY.md in that repository.",
+    },
+    {
+      title: "Who runs this instance",
+      text: "This instance of Unpile is run by nahom. To get in touch, open an issue at https://github.com/nahoomg/unpile/issues.",
+    },
+  ],
+
   // Settings → Notifications
   notificationsTitle: "Notifications",
   notificationsOff: "Notifications are off.",

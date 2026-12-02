@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Home from "./routes/Home.svelte";
   import Item from "./routes/Item.svelte";
+  import Privacy from "./routes/Privacy.svelte";
   import Restore from "./routes/Restore.svelte";
   import Settings from "./routes/Settings.svelte";
   import { appEnv } from "./lib/env.ts";
@@ -91,6 +92,8 @@
     <Item id={route.id} />
   {:else if route.name === "settings"}
     <Settings />
+  {:else if route.name === "privacy"}
+    <Privacy />
   {:else if route.name === "restore"}
     <Restore
       onRestored={() => {

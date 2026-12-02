@@ -6,12 +6,12 @@ import {
   importVerifyKey,
   parseDevicesRequest,
 } from "@unpile/core";
-import { checkSignature, checkTime } from "./auth.ts";
+import { checkSignature, checkTime, forgetDevice } from "./auth.ts";
 import { bytes } from "./db.ts";
 import { assertRegistrationConfig } from "./env.ts";
-import { ApiError, json } from "./errors.ts";
+import { ApiError, json, noContent } from "./errors.ts";
 import { log } from "./log.ts";
-import { parseJson, type Ctx } from "./router.ts";
+import { parseJson, type AuthedCtx, type Ctx } from "./router.ts";
 import { verifyTurnstile } from "./turnstile.ts";
 
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
@@ -48,4 +48,26 @@ export async function registerDevice(c: Ctx): Promise<Response> {
   await c.env.DB.prepare("UPDATE devices SET last_seen_at = ?1 WHERE id = ?2").bind(now, id).run();
   log.event("register.ok", { created: false });
   return json({ deviceId: id }, 200);
+}
+
+/** DELETE /api/devices/me: every row and sealed message the device has (AC7.2). */
+export async function deleteDevice(c: AuthedCtx): Promise<Response> {
+  const id = c.device.id;
+  const prefix = `mail/${id}/`;
+  let cursor: string | undefined;
+  do {
+    const page = await c.env.MAIL.list(cursor === undefined ? { prefix } : { prefix, cursor });
+    if (page.objects.length > 0) await c.env.MAIL.delete(page.objects.map((o) => o.key));
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor !== undefined);
+  const db = c.env.DB;
+  await db.batch([
+    db.prepare("DELETE FROM mail WHERE device_id = ?1").bind(id),
+    db.prepare("DELETE FROM reminders WHERE device_id = ?1").bind(id),
+    db.prepare("DELETE FROM intake WHERE device_id = ?1").bind(id),
+    db.prepare("DELETE FROM usage_device WHERE device_id = ?1").bind(id),
+    db.prepare("DELETE FROM devices WHERE id = ?1").bind(id),
+  ]);
+  forgetDevice(id);
+  return noContent();
 }

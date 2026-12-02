@@ -3,7 +3,7 @@
 import { MAX_TEXT_CHARS, VERSION } from "@unpile/core";
 import { requireDevice } from "./auth.ts";
 import { runCron } from "./cron.ts";
-import { registerDevice } from "./devices.ts";
+import { deleteDevice, registerDevice } from "./devices.ts";
 import { handleEmail } from "./email.ts";
 import { extract } from "./extract.ts";
 import { pushConfigured, readConfig } from "./env.ts";
@@ -29,6 +29,7 @@ function buildRouter(): Router {
     .public("POST", "/api/devices", registerDevice)
     .public("GET", "/api/__test/reminders", testReminders)
     .signed("GET", "/api/status", getStatus)
+    .signed("DELETE", "/api/devices/me", deleteDevice)
     .signed("POST", "/api/extract", extract)
     .signed("PUT", "/api/push", putPush)
     .signed("DELETE", "/api/push", deletePush)

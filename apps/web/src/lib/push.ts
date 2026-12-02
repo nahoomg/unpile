@@ -5,7 +5,7 @@ import { encryptPushPayload, fromB64u, MAX_PUSH_PLAINTEXT_BYTES, toB64u, utf8 } 
 import { getConfig, signedFetch } from "./api.ts";
 import { getSettings, updateSettings, type PushPayload, type PushSubscriptionKeys } from "./db.ts";
 import { ensureIdentity } from "./identity.ts";
-import { reuploadAllReminders } from "./reminders.ts";
+import { reuploadAllReminders, syncReminders } from "./reminders.ts";
 import { S } from "./strings.ts";
 
 export type PushAvailability = "ok" | "unsupported" | "ios-install" | "denied";
@@ -115,6 +115,7 @@ export async function enableNotifications(): Promise<void> {
   await updateSettings({ push: keys });
   await upload(keys);
   await reuploadAllReminders();
+  await syncReminders();
 }
 
 export async function notificationsOn(): Promise<boolean> {

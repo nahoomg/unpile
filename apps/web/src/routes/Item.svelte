@@ -11,6 +11,9 @@
   import DocumentView from "../components/DocumentView.svelte";
   import FieldRow from "../components/FieldRow.svelte";
   import PageViewer from "../components/PageViewer.svelte";
+  import ReminderSheet from "../components/ReminderSheet.svelte";
+  import { downloadCalendar } from "../lib/calendar.ts";
+  import { getSettings } from "../lib/db.ts";
   import { appEnv } from "../lib/env.ts";
   import {
     confirmField,
@@ -25,16 +28,25 @@
   import { getDocument } from "../lib/store.ts";
   import { fmt, S } from "../lib/strings.ts";
   import type { DocumentRecord } from "../lib/types.ts";
-  import { ui } from "../lib/ui.svelte.ts";
+  import { hooks, ui } from "../lib/ui.svelte.ts";
 
   let { id }: { id: string } = $props();
 
-  let item = $state<ItemModel | null>(null);
-  let docs: DocumentRecord[] = $state([]);
+  // Raw, not deep-reactive: the item goes back to IndexedDB, which can't clone proxies.
+  let item = $state.raw<ItemModel | null>(null);
+  let docs: DocumentRecord[] = $state.raw([]);
   let loaded = $state(false);
   let activeKey = $state<ItemFieldKey | null>(null);
   let pulse = $state(0);
   let confirmDialog: HTMLDialogElement | undefined = $state();
+  let remindOpen = $state(false);
+  let calendarNote = $state("");
+
+  async function addToCalendar(): Promise<void> {
+    if (item === null) return;
+    const days = (await getSettings()).reminderDays[0] ?? 3;
+    calendarNote = downloadCalendar(item, days) ? "" : S.calendarNoDate;
+  }
 
   $effect(() => {
     const itemId = id;
@@ -70,7 +82,7 @@
 
   async function update(next: Promise<ItemModel>): Promise<void> {
     item = await next;
-    ui.version++;
+    hooks.changed();
   }
 
   function select(key: ItemFieldKey): void {
@@ -82,7 +94,7 @@
     if (item === null) return;
     confirmDialog?.close();
     await deleteItem(item, appEnv);
-    ui.version++;
+    hooks.changed();
     navigate({ name: "home" });
   }
 </script>
@@ -189,11 +201,26 @@
           {S.reopen}
         </button>
       {/if}
+      {#if current.state === "open" && due !== null}
+        <button
+          class="btn"
+          type="button"
+          onclick={() => {
+            remindOpen = true;
+          }}
+        >
+          {S.remindMe}
+        </button>
+        <button class="btn" type="button" onclick={addToCalendar}>{S.addToCalendar}</button>
+      {/if}
       <button class="btn danger" type="button" onclick={() => confirmDialog?.showModal()}>
         {S.delete}
       </button>
     </div>
   </article>
+
+  {#if calendarNote !== ""}<p role="status">{calendarNote}</p>{/if}
+  <ReminderSheet item={current} bind:open={remindOpen} />
 
   <dialog bind:this={confirmDialog} class="confirm" aria-labelledby="confirm-title">
     <p id="confirm-title">{S.deleteConfirm}</p>
