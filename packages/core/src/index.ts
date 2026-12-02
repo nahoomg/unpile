@@ -1,5 +1,6 @@
 export * from "./api.ts";
 export * from "./b64.ts";
+export * from "./basic.ts";
 export * from "./civil-date.ts";
 export * from "./crockford.ts";
 export * from "./gemini.ts";
