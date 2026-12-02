@@ -1,7 +1,15 @@
 // Shared Playwright fixtures (SPEC §12.4): a fixed clock, a collector that fails the test on any
 // console error, CSP violation or page error, and a recorder of every request URL.
 
-import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
+import { createECDH, type ECDH } from "node:crypto";
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+import { decrypt } from "http_ece";
 
 export const CLOCK = new Date("2026-12-20T09:00:00Z");
 export const ORIGIN = "http://127.0.0.1:8787";
@@ -48,6 +56,84 @@ export function offOrigin(watch: Watch): string[] {
   return watch.requests.filter(
     (url) => !url.startsWith(`${ORIGIN}/`) && !url.startsWith("data:") && !url.startsWith("blob:"),
   );
+}
+
+export const STUB_ENDPOINT = "https://fcm.googleapis.com/fcm/send/e2e-stub";
+
+export interface PushStub {
+  endpoint: string;
+  /** The subscription's private key, to decrypt payloads in tests. */
+  ecdh: ECDH;
+  auth: Buffer;
+  /** Decrypts an RFC 8291 payload from its hex form. */
+  open: (payloadHex: string) => unknown;
+}
+
+/**
+ * Replaces PushManager.subscribe and getSubscription (SPEC §12.4). The stub's subscription has
+ * a real P-256 key, so payloads the app encrypts can be decrypted here.
+ */
+export async function stubPush(context: BrowserContext): Promise<PushStub> {
+  const ecdh = createECDH("prime256v1");
+  ecdh.generateKeys();
+  const auth = Buffer.from(crypto.getRandomValues(new Uint8Array(16)));
+  await context.grantPermissions(["notifications"]);
+  await context.addInitScript(
+    ({ endpoint, p256dh, authBytes }) => {
+      const key = (bytes: number[]): ArrayBuffer => new Uint8Array(bytes).buffer;
+      const subscription = {
+        endpoint,
+        expirationTime: null,
+        options: { userVisibleOnly: true, applicationServerKey: null },
+        getKey: (name: string) =>
+          name === "p256dh" ? key(p256dh) : name === "auth" ? key(authBytes) : null,
+        toJSON: () => ({ endpoint }),
+        unsubscribe: () => {
+          localStorage.removeItem("e2e-push");
+          return Promise.resolve(true);
+        },
+      };
+      const proto = PushManager.prototype as unknown as Record<string, unknown>;
+      proto.subscribe = () => {
+        localStorage.setItem("e2e-push", "1");
+        return Promise.resolve(subscription);
+      };
+      proto.getSubscription = () =>
+        Promise.resolve(localStorage.getItem("e2e-push") === "1" ? subscription : null);
+    },
+    { endpoint: STUB_ENDPOINT, p256dh: [...ecdh.getPublicKey()], authBytes: [...auth] },
+  );
+  return {
+    endpoint: STUB_ENDPOINT,
+    ecdh,
+    auth,
+    open: (payloadHex) =>
+      JSON.parse(
+        decrypt(Buffer.from(payloadHex, "hex"), {
+          version: "aes128gcm",
+          privateKey: ecdh,
+          authSecret: auth,
+        }).toString("utf8"),
+      ) as unknown,
+  };
+}
+
+export interface TestReminderRow {
+  deviceId: string;
+  id: string;
+  sendAt: number;
+  payloadHex: string;
+}
+
+/** Reads every stored reminder through the test-only route. */
+export async function testReminders(request: APIRequestContext): Promise<TestReminderRow[]> {
+  const res = await request.get("/api/__test/reminders");
+  expect(res.status()).toBe(200);
+  return ((await res.json()) as { rows: TestReminderRow[] }).rows;
+}
+
+export function hexOf(text: string): string {
+  return Buffer.from(text, "utf8").toString("hex");
 }
 
 export const test = base.extend<{ watch: Watch }>({
