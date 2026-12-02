@@ -1009,7 +1009,7 @@ In `development` and `test`, an empty `TURNSTILE_SECRET` accepts the token `dev-
 5. **Notifications:** encrypted on your device. Push services see only ciphertext.
 6. **None of these:** accounts, ads, analytics or trackers.
 7. **Deleting:** **Settings → Delete everything** removes your data from the device and the server immediately.
-8. **Open source:** links to the code (`https://github.com/<owner>/unpile`), and to `SECURITY.md` for reporting problems.
+8. **Open source:** links to the code (`https://github.com/nahoomg/unpile`), and to `SECURITY.md` for reporting problems.
 9. **Who runs this instance,** and how to contact them: the operator's name and `hello@<domain>` (§14).
 
 ## 10. User experience
@@ -1674,17 +1674,14 @@ The action versions were the latest majors on Dec 1, 2026. `pnpm/action-setup` r
 2. The human runs `pnpm run gemini:smoke -- --record`. It writes the live result to `fixtures/model/recorded/brightwater-bill.json` and prints any difference from `fixtures/model/brightwater-bill.json`.
 3. Keep the fixture in step with the recording, and commit.
 
-## 14. Decisions to confirm in the first session
-1. **Name: Unpile.** "Letterbox" collides with Letterboxd and with many packages and apps.
-   - Checked on Dec 1, 2026: `unpile` and `paperbird` are both free on npm, and searches found no app called Unpile.
-   - Alternatives: Paperbird, or keeping Letterbox.
-   - Confirm the GitHub repo name is free under your account, and check the domains (`unpile.app`, `unpile.com`). If you pick another name, change every occurrence before Phase 0. Never change the protocol labels in §9.2.
-2. **GitHub owner.** It comes from `gh api user --jq .login`. Replace every `<owner>`. The repo is public.
-3. **Domain.** Replace every `<domain>` once you've bought it. Phase 5 needs it, and the privacy page names the operator and a contact address.
-4. **Locales:** English and German (default), or English only. English only removes the German OCR data and parser tables.
-5. **Gemini billing.** Enable billing on the Gemini project before Phase 3. The privacy promise depends on the paid tier.
-6. **Budget caps:** $0.50 a day globally and 20 letters per device per day (defaults), or other values.
-7. **License:** MIT, as for the other two products.
+## 14. Decisions (resolved on 2026-12-02)
+1. **Name: Unpile.** Confirmed. "Letterbox" collides with Letterboxd and with many packages and apps. The protocol labels in §9.2 never change.
+2. **GitHub owner: `nahoomg`.** The repo is `nahoomg/unpile`, public.
+3. **Domain: not bought yet.** Every `<domain>` stays until Phase 5, when the human buys one and Claude replaces it. Until then intake is tested locally with `in.unpile.test`.
+4. **Locales: English and German** (the default). OCR default `eng+deu`; the sample uses `eng` only.
+5. **Gemini billing:** the human enables billing on the Gemini project before running `pnpm run gemini:smoke` (Phase 3). The privacy promise depends on the paid tier.
+6. **Budget caps:** the defaults, $0.50 a day globally (`GLOBAL_DAILY_BUDGET_NANO` 500000000) and 20 letters per device per day.
+7. **License:** MIT, copyright 2026 nahom.
 8. **Push go/no-go rule (Phase 1):** GO if Android and a Linux desktop browser pass AC6.8. The iOS result only changes what the README says.
 
 ## 15. End-to-end verification scenario (proves the MVP)
