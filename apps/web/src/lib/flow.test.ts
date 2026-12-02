@@ -164,6 +164,21 @@ describe("the reading flow", () => {
     expect(await (await db()).getAll("outbox")).toEqual([]);
   });
 
+  it("AC7.6 retries a letter read offline as soon as the device is back online", async () => {
+    let online = false;
+    const extract = okExtract();
+    const { env } = makeEnv(extract);
+    env.online = () => online;
+    const { hooks, notices } = makeHooks();
+    await processDocument(await storedDoc(), hooks, env);
+    expect(notices).toContain("offline");
+    expect((await listItems())[0]?.mode).toBe("basic");
+    online = true;
+    await processOutbox(hooks, env);
+    expect((await listItems())[0]?.mode).toBe("ai");
+    expect(extract).toHaveBeenCalledTimes(1);
+  });
+
   it("AC3.8 makes no API call in private mode", async () => {
     await updateSettings({ privateMode: true });
     const extract = okExtract();

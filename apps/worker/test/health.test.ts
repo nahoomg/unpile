@@ -19,7 +19,7 @@ describe("health and config", () => {
   it("answers /api/health with the version", async () => {
     const res = await exports.default.fetch("http://unpile.test/api/health");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, version: "0.0.0" });
+    expect(await res.json()).toEqual({ ok: true, version: "1.0.0" });
   });
 
   it("answers /api/config with the SPEC §4.4 shape", async () => {
@@ -27,7 +27,7 @@ describe("health and config", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({
-      version: "0.0.0",
+      version: "1.0.0",
       serverTime: NOW / 1000,
       turnstileSiteKey: "",
       vapidPublicKey: env.VAPID_PUBLIC_KEY,

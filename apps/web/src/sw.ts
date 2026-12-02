@@ -8,6 +8,7 @@ import {
 } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
 import { CacheFirst } from "workbox-strategies";
+import { S } from "./lib/strings.ts";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null } | string>;
@@ -34,8 +35,8 @@ self.addEventListener("message", (event: ExtendableMessageEvent) => {
 });
 
 // Fallback text for an unreadable payload. iOS requires a notification for every push.
-const FALLBACK_TITLE = "Unpile";
-const FALLBACK_BODY = "Open Unpile to see what's new.";
+const FALLBACK_TITLE = S.pushFallbackTitle;
+const FALLBACK_BODY = S.pushFallbackBody;
 
 interface Shown {
   title: string;

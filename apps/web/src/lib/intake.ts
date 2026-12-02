@@ -7,7 +7,7 @@ import {
   parseMailListResponse,
   parseStatusResponse,
 } from "@unpile/core";
-import PostalMime, { type Address } from "postal-mime";
+import type { Address } from "postal-mime";
 import { ApiError, getConfig, signedFetch, signedJson } from "./api.ts";
 import { getIdentity, getSettings, updateSettings } from "./db.ts";
 import { processDocument, type FlowEnv, type FlowHooks } from "./flow.ts";
@@ -59,6 +59,8 @@ function isReadable(name: string, type: string, size: number): boolean {
 }
 
 export async function parseMail(raw: Uint8Array): Promise<ParsedMail> {
+  // Loaded on first use, to keep the first load small.
+  const { default: PostalMime } = await import("postal-mime");
   const email = await PostalMime.parse(Uint8Array.from(raw));
   const meta: EmailMeta = {
     from: formatAddress(email.from),
