@@ -1,0 +1,42 @@
+{
+  "match": [
+    "brightwater utilities",
+    "payment reminder"
+  ],
+  "result": {
+    "language": "en",
+    "documentType": "payment_reminder",
+    "sender": {
+      "value": "Brightwater Utilities Ltd",
+      "quote": "Brightwater Utilities Ltd"
+    },
+    "summary": "Payment reminder: €84.20 for invoice 4471-0093 is now due by 28 January 2027.",
+    "actions": [
+      {
+        "kind": "pay",
+        "title": "Pay the overdue electricity bill",
+        "payee": {
+          "value": "Brightwater Utilities Ltd",
+          "quote": "Brightwater Utilities Ltd"
+        },
+        "amount": {
+          "value": "84.20",
+          "currency": "EUR",
+          "quote": "your payment of €84.20"
+        },
+        "dueDate": {
+          "value": "2027-01-28",
+          "quote": "Please pay by 28 January 2027."
+        },
+        "iban": {
+          "value": "IE29AIBK93115212345678",
+          "quote": "IBAN: IE29 AIBK 9311 5212 3456 78"
+        },
+        "reference": {
+          "value": "4471-0093",
+          "quote": "Reference: 4471-0093"
+        }
+      }
+    ]
+  }
+}
