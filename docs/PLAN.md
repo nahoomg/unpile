@@ -36,36 +36,36 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** a public GitHub repo where the workspace installs, lints, typechecks, tests and passes a Playwright smoke test in CI. The Worker serves the app shell with its security headers. main is protected, and only merge commits are allowed.
 
 **Tasks**
-- [ ] Record the SPEC §14 decisions on main as `docs: resolve open decisions` (first-session prompt), before creating the repo.
-- [ ] Check prerequisites and record the versions in PROGRESS: `node --version` (v26.x), `pnpm --version` (12.x), `git --version`, `gh auth status` and `jq --version`.
+- [x] Record the SPEC §14 decisions on main as `docs: resolve open decisions` (first-session prompt), before creating the repo.
+- [x] Check prerequisites and record the versions in PROGRESS: `node --version` (v26.x), `pnpm --version` (12.x), `git --version`, `gh auth status` and `jq --version`.
 - [ ] Create the GitHub repo and push main, using the confirmed name: `gh repo create unpile --public --source . --remote origin --push`.
 - [ ] Allow merge commits only: `gh repo edit --enable-merge-commit --enable-squash-merge=false --enable-rebase-merge=false --delete-branch-on-merge`.
-- [ ] `git switch -c phase-0-scaffold`
-- [ ] Root files exactly as in SPEC §12.2–§12.4, plus `.editorconfig`.
-- [ ] Install every dependency in SPEC §12.1 at the listed versions, and commit `pnpm-lock.yaml`. If pnpm reports ignored build scripts, approve only `esbuild` and `workerd`.
-- [ ] Ask the human to run `pnpm run e2e:install` in their own terminal. It needs sudo once, for Chromium's system libraries.
-- [ ] `packages/core`: `package.json`, both tsconfigs, `vitest.config.ts`, `src/index.ts`, `src/b64.ts` (base64url encode and decode, no padding) and `src/version.ts` (`VERSION = "0.0.0"`).
-- [ ] `apps/worker`:
+- [x] `git switch -c phase-0-scaffold`
+- [x] Root files exactly as in SPEC §12.2–§12.4, plus `.editorconfig`.
+- [x] Install every dependency in SPEC §12.1 at the listed versions, and commit `pnpm-lock.yaml`. If pnpm reports ignored build scripts, approve only `esbuild` and `workerd`.
+- [x] Ask the human to run `pnpm run e2e:install` in their own terminal. It needs sudo once, for Chromium's system libraries.
+- [x] `packages/core`: `package.json`, both tsconfigs, `vitest.config.ts`, `src/index.ts`, `src/b64.ts` (base64url encode and decode, no padding) and `src/version.ts` (`VERSION = "0.0.0"`).
+- [x] `apps/worker`:
   - `wrangler.jsonc` and `dev.defaults.env` as in SPEC §12.5, `vitest.config.ts` (§12.4) and `test/setup.ts`;
   - `migrations/0001_init.sql`, exactly as in SPEC §8.1;
   - `src/index.ts`: `createApp(deps)` returning `fetch`, `email` and `scheduled` handlers, and a default export built with `{ fetch: globalThis.fetch, now: Date.now }`. `email` and `scheduled` do nothing yet;
   - `src/router.ts` (method and path patterns with `:params`), `src/env.ts` (typed env reader and the §9.5 guardrail helpers), `src/errors.ts` (§4.3 bodies) and `src/log.ts` (`log.event(name, fields)`, one JSON line per event);
   - `GET /api/health` and `GET /api/config` (§4.4). Unknown `/api/*` routes return 404 `not_found`. Every API response gets the §9.4 API headers;
   - generate `worker-configuration.d.ts` with `pnpm --filter @unpile/worker run types`.
-- [ ] `apps/web`:
+- [x] `apps/web`:
   - `index.html`, `svelte.config.js` (`vitePreprocess`) and `vite.config.ts`: the Svelte plugin; vite-plugin-pwa with `strategies: "injectManifest"`, `srcDir: "src"`, `filename: "sw.ts"`, `injectRegister: false`, `registerType: "prompt"`, the §10.5 manifest and `injectManifest.globIgnores: ["ocr/**", "sample/**"]`; dev server port 5173 with `/api` proxied to `http://127.0.0.1:8787`;
   - `src/main.ts` (mount the app; register the service worker with `virtual:pwa-register`), `src/App.svelte` with `src/lib/router.ts` (hash routes `#/`, `#/item/:id`, `#/settings`, `#/privacy`, `#/restore`), `src/lib/strings.ts` (§10.3), `src/styles/tokens.css` (§10.4) and `src/routes/Home.svelte` (the empty state);
   - `src/sw.ts`: precache, a navigation fallback to `index.html` that skips `/api/`, and cache-first for `/ocr/` and `/sample/`;
   - `public/_headers` (§9.4), `public/icons/icon.svg`, `scripts/make-icons.ts` and the generated PNGs.
-- [ ] `scripts/copy-ocr-assets.ts` (§6.4) and `scripts/worker-dev.ts` (§12.5).
-- [ ] `e2e/fixtures.ts` with the clock, the error collector and the request recorder (§12.4), and `e2e/smoke.spec.ts`.
-- [ ] `.github/workflows/ci.yml` (§12.6).
-- [ ] Docs and repo files:
+- [x] `scripts/copy-ocr-assets.ts` (§6.4) and `scripts/worker-dev.ts` (§12.5).
+- [x] `e2e/fixtures.ts` with the clock, the error collector and the request recorder (§12.4), and `e2e/smoke.spec.ts`.
+- [x] `.github/workflows/ci.yml` (§12.6).
+- [x] Docs and repo files:
   - LICENSE: MIT, 2026, with the name from `gh api user --jq '.name // .login'`;
   - README stub: a one-sentence pitch and status "in development";
   - CONTRIBUTING.md: setup, commands, commit style, and the fictional-fixtures rule;
   - CHANGELOG.md: Keep a Changelog, with an `Unreleased` section.
-- [ ] `docs/adr/0002-use-a-pnpm-monorepo-with-svelte-vite-and-one-worker.md` from the template.
+- [x] `docs/adr/0002-use-a-pnpm-monorepo-with-svelte-vite-and-one-worker.md` from the template.
 - [ ] Push, open the PR, and wait for CI to pass.
 - [ ] Protect main. CI must have passed once first, so GitHub knows the `ci` check:
   ```bash
