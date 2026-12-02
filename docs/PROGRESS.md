@@ -58,3 +58,17 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** none.
 - **Usage:** not limited.
 - **Exact next step:** Phase 3 on `phase-3-extraction`.
+
+### 2026-12-02 — Phase 3: extraction service, parsers and basic mode — session 1
+- **Done:** core extraction schema, `parseExtraction`, prompt and Gemini request/response (`864d81c`); `CivilDate` and the amount, date, IBAN and reference parsers (`bf6c218`); basic mode (`18effc1`); Worker budget reservations with device quotas (`ece3974`); `POST /api/extract` with the Gemini client, the fixture model, error mapping with refunds and `extract.ok` events (`190f70b`); the smoke script and ADR 0004.
+- **Verification:** `pnpm exec vitest run --project core -t "AC4.3"` passes every §5.4 table row; `pnpm exec vitest run --project worker -t "AC3"` passes AC3.1–AC3.6; AC3.7 passes in core; AC7.7's extraction part passes; `pnpm run check` exits 0 (165 tests).
+- **Decisions and why:**
+  - With `MODEL_PROVIDER=gemini` and no key, extraction answers `misconfigured` in every environment, not only production.
+  - A non-429 4xx from Gemini maps to `model_unavailable` (logged with its status), because §4.3 has no code for it and the app falls back to basic mode either way.
+  - A refund also gives back the global `docs` count taken with the reservation.
+  - `parseExtraction` drops an action without a title, as well as unknown kinds.
+  - Basic mode uses only unambiguous dates, and needs a digit in a reference token.
+- **Deviations from the spec:** `Deps` gained an optional `geminiTimeoutMs`, so the timeout test runs in 50 ms. `test/budget.test.ts` was added so the budget commit carries its own tests.
+- **Open issues:** the human runs `pnpm run gemini:smoke` (SPEC §13.1) once billing is on; if the API rejects `responseFormat`, apply the §5.2 fallback. Claude's shell is denied any command that names the smoke script, by design.
+- **Usage:** not limited.
+- **Exact next step:** Phase 4 on `phase-4-items`.
