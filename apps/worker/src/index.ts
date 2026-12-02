@@ -1,9 +1,10 @@
 // The Worker: `/api/*` over HTTP, `email()` for intake, and `scheduled()` for the cron.
 
-import { VERSION } from "@unpile/core";
+import { MAX_TEXT_CHARS, VERSION } from "@unpile/core";
 import { requireDevice } from "./auth.ts";
 import { runCron } from "./cron.ts";
 import { registerDevice } from "./devices.ts";
+import { extract } from "./extract.ts";
 import { pushConfigured, readConfig } from "./env.ts";
 import { API_HEADERS, ApiError, errorResponse, json } from "./errors.ts";
 import { log } from "./log.ts";
@@ -15,7 +16,6 @@ import { testReminders } from "./test-routes.ts";
 
 export type { Deps } from "./router.ts";
 
-const MAX_TEXT_CHARS = 12_000;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_PAGES = 10;
 
@@ -26,6 +26,7 @@ function buildRouter(): Router {
     .public("POST", "/api/devices", registerDevice)
     .public("GET", "/api/__test/reminders", testReminders)
     .signed("GET", "/api/status", getStatus)
+    .signed("POST", "/api/extract", extract)
     .signed("PUT", "/api/push", putPush)
     .signed("DELETE", "/api/push", deletePush)
     .signed("GET", "/api/reminders", listReminders)
