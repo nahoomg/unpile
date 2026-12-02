@@ -1,0 +1,36 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "unpile",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/__scheduled"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "unpile",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MAIL", "bucket_name": "unpile-mail" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "MODEL_PROVIDER": "gemini",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "PRICE_INPUT_NANO_PER_TOKEN": "300",
+    "PRICE_OUTPUT_NANO_PER_TOKEN": "2500",
+    "GLOBAL_DAILY_BUDGET_NANO": "500000000",
+    "DEVICE_DAILY_DOCS": "20",
+    "INTAKE_DOMAIN": "",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": "",
+    "TURNSTILE_SITE_KEY": "",
+  },
+}
