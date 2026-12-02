@@ -72,3 +72,18 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** the human runs `pnpm run gemini:smoke` (SPEC §13.1) once billing is on; if the API rejects `responseFormat`, apply the §5.2 fallback. Claude's shell is denied any command that names the smoke script, by design.
 - **Usage:** not limited.
 - **Exact next step:** Phase 4 on `phase-4-items`.
+
+### 2026-12-02 — Phase 4: checking, items and merging — session 1
+- **Done:** core normalization with an offset map, `findQuote` (Sellers' approximate matching) and `verifyField` (`adf2e03`); `buildItems` with highlight boxes, sender and merge keys, merging and the IBAN warning (`b926dfa`); the web reading flow with basic-mode fallback, outbox retries, Mark done and Delete, Home's grouped list, the item page with field rows, Copy, Confirm, Edit, highlights and history, the banners, and the sample's saved reading (`7aa92aa`); Settings → Reading with OCR languages and private mode (`b0e79ed`).
+- **Verification:** `pnpm exec vitest run --project core -t "AC4"` passes AC4.1–AC4.3, AC4.5 and AC4.6; web unit tests pass AC1.2's trigger, AC3.5, AC3.8, AC4.7, AC4.8 and AC4.9; `pnpm exec playwright test e2e/items.spec.ts` 4 passed, with the sample's time to card at 2.0 s (AC1.1); `pnpm run e2e` 15 passed; `pnpm run check` exits 0 (210 tests).
+- **Decisions and why:**
+  - "This week" is today and the six days after it.
+  - The item page shows the payee in its header and the four payable fields as rows, so the sample shows exactly four "Found in the letter" badges (§15.2 step 3). An unchecked payee gets its own "Please check" badge.
+  - Due dates on cards drop commas from `Intl.DateTimeFormat`, because Chromium's en-IE writes "Thu, 14 Jan" and the spec expects "Due Thu 14 Jan".
+  - The IBAN warning compares against earlier items whose IBAN is verified, confirmed or edited, so an OCR misread can't raise a false alarm.
+  - Every API failure falls back to basic mode; only retryable ones (budget, quota, model errors, network, offline) go to the outbox. A letter whose reading produced no text fails with "Unpile couldn't read this letter." and creates nothing.
+  - E2E tests that provoke an API error on purpose list the URL in `watch.expectedHttpErrors`, because Chromium logs "Failed to load resource" for every error response.
+- **Deviations from the spec:** planned web commits 4–6 are one commit (`7aa92aa`), because the flow, the screens and the sample's saved reading only compile together; `DocumentView` now shows only the "Letter text" disclosure, and the page viewer shows the images.
+- **Open issues:** none.
+- **Usage:** not limited.
+- **Exact next step:** Phase 5 on `phase-5-intake`.
