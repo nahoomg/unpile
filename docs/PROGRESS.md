@@ -100,3 +100,19 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** `chore(worker): set the intake domain` waits for the human to buy a domain and set up Email Routing (SPEC §13.1, Phase 5).
 - **Usage:** not limited.
 - **Exact next step:** Phase 6 on `phase-6-reminders`.
+
+### 2026-12-02 — Phase 6: reminders, calendar, digest and settings — session 1
+- **Done:** core `buildIcs` with a golden file, and digest planning (`7c93697`); due reminders at 09:00 local time, the Remind me sheet, calendar export and the weekly digest, kept in step by one sync (`b5888fd`); `DELETE /api/devices/me` (`760294b`); the item screen fix (`8182c59`); complete Settings with backup export/import, storage, AI status, Delete everything and About (`5047b4f`); the privacy page, PRIVACY.md and SECURITY.md (`20ed046`).
+- **Verification:** `pnpm exec vitest run -t "AC6"` passes AC6.1–AC6.4, AC6.6 and AC6.7; web unit tests cover reminder IDs, Dublin send times, deletion when done, re-encryption, and backups (AC7.3); worker tests pass AC7.2's server side; `pnpm exec playwright test e2e/reminders.spec.ts e2e/settings.spec.ts` 5 passed (§15.2 steps 9, 10, 14, AC6.5, AC6.7, AC7.2, AC7.3, AC7.4); `pnpm run check` exits 0 (245 tests); `pnpm run e2e` 23 passed.
+- **Decisions and why:**
+  - One `syncReminders()` computes the wanted set (automatic due reminders, kept manual ones, digests) and uploads, replaces or deletes the difference; it runs whenever items or reminder settings change.
+  - Reminders know their source (`auto`, `manual`, `digest`, `test`); a manual "N days before" moves with the due date, and a picked time keeps its time.
+  - N = 1 reads "Due tomorrow: …", because "Due in 1 days" is wrong; N = 0 uses urgency `high`.
+  - Calendar summaries show amounts as "€84.20" with a small symbol table in core, so the file doesn't depend on the device's locale.
+  - The import message is "Backup restored." rather than counts, to avoid "1 items".
+  - The privacy page's ninth point names nahom and GitHub issues as the contact until the domain exists; `hello@<domain>` replaces it in the domain step.
+- **Bugs found and fixed:** the `;` escape in `.ics` text lost its backslash (caught by the escaping test); the item screen stored a Svelte proxy in IndexedDB, so **Mark done** failed (caught by the reminders spec).
+- **Deviations from the spec:** planned commits 2 and 3 (due reminders, digest) are one commit, because one sync handles both. `.gitattributes` keeps `*.ics` and `*.eml` byte-exact.
+- **Open issues:** none beyond the human steps already listed.
+- **Usage:** not limited.
+- **Exact next step:** Phase 7 on `phase-7-release`.

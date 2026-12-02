@@ -420,14 +420,14 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** every item with a due date can remind the user, by push or calendar. The weekly digest covers the week ahead. Settings covers backup, restore, deletion and privacy.
 
 **Tasks**
-- [ ] `packages/core`: `ics.ts` (§7.5), and `digest.ts` (ISO weeks and per-week payloads, §7.4).
-- [ ] `apps/web/src/lib/reminders.ts`:
+- [x] `packages/core`: `ics.ts` (§7.5), and `digest.ts` (ISO weeks and per-week payloads, §7.4).
+- [x] `apps/web/src/lib/reminders.ts`:
   - due reminders (§7.4): presets, automatic reminders, IDs and payloads;
   - delete them when the item is done, dismissed or deleted, and recreate them when its due date changes;
   - digest sync for the next 4 weeks;
   - re-encrypt and re-upload when the subscription changes (§7.1).
-- [ ] `components/ReminderSheet.svelte`: **3 days before**, **1 day before**, **On the day**, **Pick a date and time**, and **Add to calendar** (downloads the `.ics`). When push isn't available (not configured on the server, not installed on iOS, or permission denied), the sheet offers only **Add to calendar** and says why.
-- [ ] Settings, complete as in §10.1:
+- [x] `components/ReminderSheet.svelte`: **3 days before**, **1 day before**, **On the day**, **Pick a date and time**, and **Add to calendar** (downloads the `.ics`). When push isn't available (not configured on the server, not installed on iOS, or permission denied), the sheet offers only **Add to calendar** and says why.
+- [x] Settings, complete as in §10.1:
   - reminder days, **Remind me automatically**, and the digest setting;
   - the restore link;
   - **Export** and **Import** (`lib/backup.ts`, §4.6);
@@ -435,9 +435,9 @@ Each `feat` commit includes the tests for what it adds.
   - AI status, from `/api/status`;
   - **Delete everything**: after a confirmation, call `DELETE /api/devices/me` when registered, then clear IndexedDB, unsubscribe from push, and return to the empty state;
   - About.
-- [ ] `apps/worker`: `DELETE /api/devices/me` deletes the device's rows in every table and its R2 objects under `mail/<deviceId>/`.
-- [ ] `routes/Privacy.svelte` and `PRIVACY.md` (§9.6), linked from Settings. `SECURITY.md`: how to report a problem, what's in scope, and when to expect an answer.
-- [ ] e2e:
+- [x] `apps/worker`: `DELETE /api/devices/me` deletes the device's rows in every table and its R2 objects under `mail/<deviceId>/`.
+- [x] `routes/Privacy.svelte` and `PRIVACY.md` (§9.6), linked from Settings. `SECURITY.md`: how to report a problem, what's in scope, and when to expect an answer.
+- [x] e2e:
   - `reminders.spec.ts`: §15.2 steps 9 and 10. Then the digest: with the Lakeside and new-bank items and the digest on, `testReminders()` lists `digest-2027-W01` with `sendAt` `1798999200` (Sunday 2027-01-03, 18:00 in Dublin) and no digest for 2026-W52 or 2026-W53. Decrypted with the stub's private key, its title is `This week: 2 things due`; after **Mark done** on Lakeside, it's re-uploaded as `This week: 1 thing due` (AC6.7);
   - `settings.spec.ts`:
     - §15.2 step 14;
