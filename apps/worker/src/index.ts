@@ -1,10 +1,17 @@
 // The Worker: `/api/*` over HTTP, `email()` for intake, and `scheduled()` for the cron.
 
 import { VERSION } from "@unpile/core";
-import { readConfig, pushConfigured } from "./env.ts";
+import { requireDevice } from "./auth.ts";
+import { runCron } from "./cron.ts";
+import { registerDevice } from "./devices.ts";
+import { pushConfigured, readConfig } from "./env.ts";
 import { API_HEADERS, ApiError, errorResponse, json } from "./errors.ts";
 import { log } from "./log.ts";
+import { deletePush, putPush } from "./push.ts";
+import { deleteReminder, listReminders, putReminder } from "./reminders.ts";
 import { readBody, Router, type Ctx, type Deps } from "./router.ts";
+import { getStatus } from "./status.ts";
+import { testReminders } from "./test-routes.ts";
 
 export type { Deps } from "./router.ts";
 
@@ -15,7 +22,15 @@ const MAX_PAGES = 10;
 function buildRouter(): Router {
   return new Router()
     .public("GET", "/api/health", () => Promise.resolve(json({ ok: true, version: VERSION })))
-    .public("GET", "/api/config", (c) => Promise.resolve(config(c)));
+    .public("GET", "/api/config", (c) => Promise.resolve(config(c)))
+    .public("POST", "/api/devices", registerDevice)
+    .public("GET", "/api/__test/reminders", testReminders)
+    .signed("GET", "/api/status", getStatus)
+    .signed("PUT", "/api/push", putPush)
+    .signed("DELETE", "/api/push", deletePush)
+    .signed("GET", "/api/reminders", listReminders)
+    .signed("PUT", "/api/reminders/:id", putReminder)
+    .signed("DELETE", "/api/reminders/:id", deleteReminder);
 }
 
 function config(c: Ctx): Response {
@@ -52,8 +67,7 @@ export function createApp(deps: Deps) {
       const body = await readBody(req);
       const ctx: Ctx = { req, url, env, cfg, deps, exec, params: match.params, body };
       if (match.auth === "none") return await match.handler(ctx);
-      // Signed routes arrive with Phase 1's requireDevice.
-      return errorResponse("unknown_device");
+      return await match.handler(await requireDevice(ctx));
     } catch (err) {
       if (err instanceof ApiError) return errorResponse(err.code, err.retryAfter);
       log.event("request.error", {});
@@ -74,8 +88,8 @@ export function createApp(deps: Deps) {
       // Phase 5 adds intake.
     },
 
-    async scheduled() {
-      // Phase 1 adds the reminder sender.
+    async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+      await runCron(env, deps);
     },
   } satisfies ExportedHandler<Env>;
 }
