@@ -51,7 +51,7 @@ describe("AC6.4 push endpoints", () => {
     expect(await res.json()).toMatchObject({ error: "bad_request" });
   });
 
-  it("never receives p256dh or auth, and DELETE clears the endpoint and reminders", async () => {
+  it("stores only the endpoint, and DELETE clears it and the reminders", async () => {
     const { call } = makeApp();
     const device = await newDevice();
     await register(call, device);
