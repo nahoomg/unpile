@@ -1,0 +1,19 @@
+# Dependencies, builds and local state
+node_modules/
+dist/
+.wrangler/
+coverage/
+playwright-report/
+test-results/
+apps/web/public/ocr/
+
+# Local agent state and the handoff file
+.claude/state/
+.claude/settings.local.json
+handoff.md
+
+# Secrets (wrangler reads .dev.vars; never commit it)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
