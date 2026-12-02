@@ -28,12 +28,13 @@
   import { getDocument } from "../lib/store.ts";
   import { fmt, S } from "../lib/strings.ts";
   import type { DocumentRecord } from "../lib/types.ts";
-  import { ui } from "../lib/ui.svelte.ts";
+  import { hooks, ui } from "../lib/ui.svelte.ts";
 
   let { id }: { id: string } = $props();
 
-  let item = $state<ItemModel | null>(null);
-  let docs: DocumentRecord[] = $state([]);
+  // Raw, not deep-reactive: the item goes back to IndexedDB, which can't clone proxies.
+  let item = $state.raw<ItemModel | null>(null);
+  let docs: DocumentRecord[] = $state.raw([]);
   let loaded = $state(false);
   let activeKey = $state<ItemFieldKey | null>(null);
   let pulse = $state(0);
@@ -81,7 +82,7 @@
 
   async function update(next: Promise<ItemModel>): Promise<void> {
     item = await next;
-    ui.version++;
+    hooks.changed();
   }
 
   function select(key: ItemFieldKey): void {
@@ -93,7 +94,7 @@
     if (item === null) return;
     confirmDialog?.close();
     await deleteItem(item, appEnv);
-    ui.version++;
+    hooks.changed();
     navigate({ name: "home" });
   }
 </script>
