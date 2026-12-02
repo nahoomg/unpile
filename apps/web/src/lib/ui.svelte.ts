@@ -1,6 +1,7 @@
 // App-wide reactive state shared by the screens.
 
 import type { Failure, FlowHooks, Notice } from "./flow.ts";
+import { syncReminders } from "./reminders.ts";
 
 export const ui = $state({
   progress: null as { text: string; pct: number } | null,
@@ -23,6 +24,7 @@ export const hooks: FlowHooks = {
   },
   changed: () => {
     ui.version++;
+    void syncReminders().catch(() => undefined);
   },
   notice: (notice) => {
     ui.notice = notice;

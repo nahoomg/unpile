@@ -56,8 +56,11 @@ export const DEFAULT_SETTINGS: Settings = {
   intakeAddress: null,
 };
 
+export type ReminderSource = "auto" | "manual" | "digest" | "test";
+
 export interface LocalReminder {
   id: string;
+  source: ReminderSource;
   /** The plaintext payload (SPEC §4.6), kept so it can be re-encrypted. */
   payload: PushPayload;
   sendAt: number;
