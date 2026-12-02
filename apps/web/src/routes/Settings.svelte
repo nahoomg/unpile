@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getConfig } from "../lib/api.ts";
-  import { getIdentity } from "../lib/db.ts";
+  import { getIdentity, getSettings, updateSettings, type OcrLangs } from "../lib/db.ts";
   import { ensureLocalIdentity, markCodeSaved } from "../lib/identity.ts";
   import {
     enableNotifications,
@@ -21,9 +21,14 @@
   let testSent = $state(false);
   let code: string | null = $state(null);
   let codeSaved = $state(false);
+  let ocrLangs: OcrLangs = $state("eng+deu");
+  let privateMode = $state(false);
 
   onMount(() => {
     void (async () => {
+      const settings = await getSettings();
+      ocrLangs = settings.ocrLangs;
+      privateMode = settings.privateMode;
       availability = await pushAvailability();
       const identity = await getIdentity();
       codeSaved = identity?.codeSavedAt != null;
@@ -67,6 +72,10 @@
     } catch {
       notifyError = S.notificationsFailed;
     }
+  }
+
+  async function saveReading(): Promise<void> {
+    await updateSettings({ ocrLangs, privateMode });
   }
 
   async function toggleCode(): Promise<void> {
@@ -113,6 +122,21 @@
   {#if notifyError !== ""}
     <p class="error" role="alert">{notifyError}</p>
   {/if}
+</section>
+
+<section class="card stack" aria-labelledby="reading-title">
+  <h2 id="reading-title">{S.readingTitle}</h2>
+  <label class="field-label" for="ocr-langs">{S.ocrLanguages}</label>
+  <select id="ocr-langs" bind:value={ocrLangs} onchange={saveReading}>
+    <option value="eng+deu">{S.ocrBoth}</option>
+    <option value="eng">{S.ocrEng}</option>
+    <option value="deu">{S.ocrDeu}</option>
+  </select>
+  <label class="switch">
+    <input type="checkbox" bind:checked={privateMode} onchange={saveReading} />
+    <span>{S.privateMode}</span>
+  </label>
+  <p class="hint">{S.privateModeExplain}</p>
 </section>
 
 <section class="card stack" aria-labelledby="code-title">
@@ -166,6 +190,32 @@
   }
   .error {
     color: var(--warn);
+  }
+  .field-label {
+    display: block;
+    font-weight: 600;
+  }
+  select {
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+  .switch input {
+    width: 24px;
+    height: 24px;
+  }
+  .hint {
+    color: var(--ink-2);
+    font-size: var(--text-small);
   }
   ol {
     margin: 0;
