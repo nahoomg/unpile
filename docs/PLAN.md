@@ -113,14 +113,14 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** a device registers with keys from its recovery code, makes signed requests, and receives a device-encrypted test notification from the cron. Proven on a real Android phone and a Linux desktop.
 
 **Tasks**
-- [ ] `packages/core`:
+- [x] `packages/core`:
   - `crockford.ts`: encode and decode; decoding ignores case, spaces and hyphens, and reads I and L as 1 and O as 0;
   - `recovery.ts`: generate, format and parse codes with the checksum (§9.2);
   - `keys.ts`: derive the sign, HPKE and backup keys (§9.2), `deviceIdFromPublicKey`, and JWK helpers;
   - `signing.ts`: the canonical string, `signRequest` and `verifyRequest` (§4.2);
   - `webpush.ts` (§7.2), `vapid.ts` (§7.3) and `hpke.ts` (seal and open in the §4.6 format);
   - `api.ts`: types and validators for config, devices, status, push and reminders (§4.1, §4.4).
-- [ ] `apps/worker`:
+- [x] `apps/worker`:
   - `auth.ts`: `requireDevice` (§4.2), with the 60 s key cache and the hourly `last_seen_at` update;
   - `turnstile.ts`: siteverify through `deps.fetch` (secret, response and `CF-Connecting-IP`), checking `success` and the hostname; dev skip per §9.5;
   - `devices.ts`: `POST /api/devices`. Derive the ID from the JWK; return 201 for a new device, 200 for an existing one, and 409 for an HPKE key mismatch;
@@ -130,7 +130,7 @@ Each `feat` commit includes the tests for what it adds.
   - `cron.ts`: the §7.3 sending loop with backoff, and deleting usage rows older than 35 days;
   - `test-routes.ts`: `GET /api/__test/reminders`, present only when `ENVIRONMENT` is `test`;
   - the §9.5 guardrails for registration and push.
-- [ ] `apps/web`:
+- [x] `apps/web`:
   - `lib/db.ts` with every §8.3 store;
   - `lib/api.ts`: signed fetch, the server-time offset from `/api/config`, typed errors;
   - `lib/turnstile.ts`: load Turnstile's script only when a site key is set, render an invisible Managed widget and resolve its token; otherwise `dev-skip`;
@@ -138,9 +138,9 @@ Each `feat` commit includes the tests for what it adds.
   - `lib/push.ts` (§7.1) and `lib/reminders.ts` (upload, delete, local store, test notification, re-upload when the subscription changes);
   - `src/sw.ts`: the `push` and `notificationclick` handlers (§7.4);
   - `routes/Settings.svelte` with the Notifications and Recovery code sections (§10.1), including the iOS install steps, and `routes/Restore.svelte`.
-- [ ] `scripts/vapid-keys.ts`: prints `VAPID_PUBLIC_KEY=<base64url>` and `VAPID_PRIVATE_JWK='<json>'`.
-- [ ] `e2e/notifications.spec.ts`, using `stubPush` (§12.4).
-- [ ] `docs/adr/0003-identify-devices-by-recovery-code-without-accounts.md`.
+- [x] `scripts/vapid-keys.ts`: prints `VAPID_PUBLIC_KEY=<base64url>` and `VAPID_PRIVATE_JWK='<json>'`.
+- [x] `e2e/notifications.spec.ts`, using `stubPush` (§12.4).
+- [x] `docs/adr/0003-identify-devices-by-recovery-code-without-accounts.md`.
 - [ ] Ask the human to run SPEC §13.1's Phase 1 steps 1–7, and to give you the database ID, VAPID public key, Turnstile site key and contact address. Commit them as `chore(worker): set production database and public keys`, then run `pnpm --filter @unpile/worker run types`.
 - [ ] After the human merges and deploys (§13.1, step 8), they run AC6.8 on their phones. The next session records the results in PROGRESS before starting Phase 2. A NO-GO applies cut line item 4.
 

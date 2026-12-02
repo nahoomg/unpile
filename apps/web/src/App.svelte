@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Home from "./routes/Home.svelte";
-  import { parseHash, type Route } from "./lib/router.ts";
+  import Restore from "./routes/Restore.svelte";
+  import Settings from "./routes/Settings.svelte";
+  import { syncSubscription } from "./lib/push.ts";
+  import { navigate, parseHash, type Route } from "./lib/router.ts";
   import { S } from "./lib/strings.ts";
 
   let route: Route = $state(parseHash(location.hash));
@@ -12,6 +15,7 @@
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", onHash);
+    void syncSubscription().catch(() => undefined);
     return () => {
       window.removeEventListener("hashchange", onHash);
     };
@@ -20,11 +24,29 @@
 
 <header class="top">
   <a class="wordmark" href="#/">{S.appName}</a>
+  <span class="spacer"></span>
+  <a class="icon-link" href="#/settings" aria-label={S.settings}>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+        transform="translate(-1 0)"
+      />
+    </svg>
+  </a>
 </header>
 
 <main>
   {#if route.name === "home"}
     <Home />
+  {:else if route.name === "settings"}
+    <Settings />
+  {:else if route.name === "restore"}
+    <Restore
+      onRestored={() => {
+        navigate({ name: "home" });
+      }}
+    />
   {:else}
     <p>{S.notFound} <a href="#/">{S.goHome}</a></p>
   {/if}
@@ -51,6 +73,18 @@
     min-height: var(--tap);
     display: inline-flex;
     align-items: center;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
   }
   main {
     max-width: var(--max-width);
