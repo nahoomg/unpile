@@ -6,7 +6,7 @@ const CSP =
 test("health answers through the local server", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);
-  expect(await res.json()).toEqual({ ok: true, version: "0.0.0" });
+  expect(await res.json()).toEqual({ ok: true, version: "1.0.0" });
   expect(res.headers()["cache-control"]).toBe("no-store");
 });
 
