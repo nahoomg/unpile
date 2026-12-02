@@ -38,7 +38,7 @@
     autocomplete="off"
     autocapitalize="characters"
     spellcheck="false"
-    placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+    placeholder={S.restorePlaceholder}
     required
   />
   <button class="btn primary" type="submit" disabled={busy}>
