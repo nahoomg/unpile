@@ -108,6 +108,20 @@ export const S = {
   highlightOf: "Highlighted in the letter: {quote}",
   quoteExcerpt: "From the letter",
 
+  // Email intake (SPEC §4.5, §10.2)
+  checkMail: "Check mail",
+  checkingMail: "Checking mail…",
+  emailTitle: "Email address",
+  emailOff: "Get a private address to forward bills to.",
+  emailTurnOn: "Turn on",
+  emailCreating: "Creating your address…",
+  emailNotSetUp: "Email forwarding isn't set up on this server.",
+  emailFailed: "Unpile couldn't create your address. Check your connection and try again.",
+  emailExplain: "Forward bills and letters to this address, and Unpile reads them on this device.",
+  emailForwardHint: "Forward bills to {address}",
+  mailImportFailed: "Unpile couldn't import a forwarded message.",
+  mailCheckFailed: "Unpile couldn't check for mail. Check your connection and try again.",
+
   // Settings → Reading
   readingTitle: "Reading",
   ocrLanguages: "Letter languages",

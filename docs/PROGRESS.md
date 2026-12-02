@@ -87,3 +87,16 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** none.
 - **Usage:** not limited.
 - **Exact next step:** Phase 5 on `phase-5-intake`.
+
+### 2026-12-02 — Phase 5: email intake — session 1
+- **Done:** Worker intake addresses and the `email()` handler that checks address, size and quota before reading, reads the one-shot stream once with a 15 MiB cap, HPKE-seals it and stores only ciphertext, then sends the device's own new-mail push at most every 30 minutes (`27e5e10`'s parent); mail listing, download, deletion and 30-day expiry (`27e5e10`); device-side import with postal-mime, attachments as documents, HTML-only mail through an inert `DOMParser`, error cards with **Try again** and **Discard**, the Settings email section, **Check mail** and automatic checks, and import after a restore (`9faa03c`); `scripts/send-mail.ts` (`b53d7e7`).
+- **Verification:** `pnpm exec vitest run --project worker -t "AC5"` passes AC5.1, AC5.2, AC5.3, AC5.5 and AC5.6; web unit tests pass AC5.4 and the failed-import case; with `node scripts/worker-dev.ts` running, `pnpm run send-mail fixtures/mail/lakeside-invoice.eml --to nobody0000@in.unpile.test` printed `rejected: Unknown address` and exited 1; `pnpm exec playwright test e2e/intake.spec.ts` 3 passed (§15.2 steps 8 and 13, AC5.3); `pnpm run check` exits 0 (224 tests); `pnpm run e2e` 18 passed.
+- **Decisions and why:**
+  - The importer removes `script`, `style`, `noscript`, `template`, `svg` and `math` before reading `textContent`; otherwise script source would leak into the letter text.
+  - Mail sizes are the sealed sizes, which is what the 200 MiB pending limit measures.
+  - A 404/410 on the new-mail push clears the endpoint, as the cron does.
+  - `happy-dom` is a web devDependency, so the `DOMParser` path is unit-tested in Node.
+- **Deviations from the spec:** wrangler 4.169 serves local email at `/cdn-cgi/local/email`, not `/cdn-cgi/handler/email`; `send-mail.ts`, CLAUDE.md, SPEC and PLAN now say so.
+- **Open issues:** `chore(worker): set the intake domain` waits for the human to buy a domain and set up Email Routing (SPEC §13.1, Phase 5).
+- **Usage:** not limited.
+- **Exact next step:** Phase 6 on `phase-6-reminders`.

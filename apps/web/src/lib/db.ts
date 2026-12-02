@@ -41,6 +41,8 @@ export interface Settings {
   push: PushSubscriptionKeys | null;
   /** Server time minus device time, in seconds. */
   serverTimeOffset: number;
+  /** The private forwarding address, once turned on. */
+  intakeAddress: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   digest: "sun18",
   push: null,
   serverTimeOffset: 0,
+  intakeAddress: null,
 };
 
 export interface LocalReminder {

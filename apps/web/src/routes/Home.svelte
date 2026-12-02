@@ -6,7 +6,8 @@
   import { openCamera, openFilePicker } from "../lib/capture.ts";
   import { getIdentity } from "../lib/db.ts";
   import { appEnv } from "../lib/env.ts";
-  import { addLetter, sampleFile } from "../lib/flow.ts";
+  import { addLetter, sampleFile, type Failure } from "../lib/flow.ts";
+  import { checkMail, discardMail } from "../lib/intake.ts";
   import { groupItems, type Groups } from "../lib/groups.ts";
   import { listItems } from "../lib/items-store.ts";
   import { fmt, S } from "../lib/strings.ts";
@@ -44,6 +45,17 @@
 
   function read(files: File[], source: DocumentSource): void {
     void addLetter(files, source, hooks, appEnv);
+  }
+
+  function retryFailure(failure: Failure): void {
+    dropFailure(failure.id);
+    if (failure.source === "email") void checkMail(hooks, appEnv).catch(() => undefined);
+    else read(failure.files, failure.source);
+  }
+
+  function discardFailure(failure: Failure): void {
+    dropFailure(failure.id);
+    if (failure.mailId !== undefined) void discardMail(failure.mailId).catch(() => undefined);
   }
 
   async function sample(): Promise<void> {
@@ -84,8 +96,7 @@
         class="btn small"
         type="button"
         onclick={() => {
-          dropFailure(failure.id);
-          read(failure.files, failure.source);
+          retryFailure(failure);
         }}
       >
         {S.tryAgain}
@@ -94,7 +105,7 @@
         class="btn small"
         type="button"
         onclick={() => {
-          dropFailure(failure.id);
+          discardFailure(failure);
         }}
       >
         {S.discard}
@@ -136,6 +147,9 @@
     </svg>
     <h1 id="empty-title">{S.emptyTitle}</h1>
     <p>{S.emptyText}</p>
+    {#if ui.intakeAddress !== null}
+      <p class="forward">{fmt(S.emailForwardHint, { address: ui.intakeAddress })}</p>
+    {/if}
     <div class="empty-actions">
       <button class="btn primary" type="button" onclick={openCamera}>{S.takePhoto}</button>
       <button class="btn" type="button" onclick={openFilePicker}>{S.chooseFile}</button>
@@ -213,6 +227,9 @@
     color: var(--ink-2);
     max-width: 32ch;
     margin: var(--space-2) auto var(--space-5);
+  }
+  .forward {
+    overflow-wrap: anywhere;
   }
   .empty-actions {
     display: flex;

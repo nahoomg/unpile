@@ -369,20 +369,20 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** forwarding a bill to the device's private address turns it into an item. The server only ever holds sealed mail.
 
 **Tasks**
-- [ ] `apps/worker`:
+- [x] `apps/worker`:
   - `intake.ts`: `POST /api/intake`, with the §4.5 token;
   - `email.ts`: the §4.5 handler. Check address, size and quota first, with the exact rejection reasons; cap the bytes while reading; seal with `packages/core/src/hpke.ts`; write to R2 and insert the `mail` row; send the new-mail push through `ctx.waitUntil`, at most once per 30 minutes;
   - `mail.ts`: `GET /api/mail`, `GET /api/mail/:id` and `DELETE /api/mail/:id`, each limited to the calling device's mail;
   - `cron.ts`: delete mail older than 30 days, row and object;
   - the §9.5 guardrail: intake needs `INTAKE_DOMAIN`.
-- [ ] `apps/web/src/lib/intake.ts`:
+- [x] `apps/web/src/lib/intake.ts`:
   - **Turn on** (`POST /api/intake`); show the address with **Copy** in Settings and in Home's empty state;
   - **Check mail**, plus an automatic check on start and on focus, at most once a minute;
   - import as in §4.5 step 3 and §6.5: postal-mime; attachments become documents; otherwise a text document through `DOMParser`, with newlines after block elements;
   - delete each message after import. Failures show an error card with **Try again** and **Discard**, which deletes it;
   - after a restore, the address shows and pending mail imports (AC1.6).
-- [ ] `scripts/send-mail.ts <file.eml> --to <address> [--from <address>] [--url http://127.0.0.1:8787]`: POSTs the file to `/cdn-cgi/handler/email?from=<sender>&to=<recipient>`, prints `accepted` or `rejected: <reason>`, and exits 0 or 1.
-- [ ] `e2e/intake.spec.ts`: §15.2 steps 8 and 13, and `send-mail` to an unknown address printing `rejected: Unknown address` (AC5.3).
+- [x] `scripts/send-mail.ts <file.eml> --to <address> [--from <address>] [--url http://127.0.0.1:8787]`: POSTs the file to `/cdn-cgi/local/email?from=<sender>&to=<recipient>` (wrangler 4.169's local endpoint), prints `accepted` or `rejected: <reason>`, and exits 0 or 1.
+- [x] `e2e/intake.spec.ts`: §15.2 steps 8 and 13, and `send-mail` to an unknown address printing `rejected: Unknown address` (AC5.3).
 - [ ] Ask the human to run SPEC §13.1's Phase 5 steps and give you the domain. Set `INTAKE_DOMAIN` in `wrangler.jsonc`, run `pnpm --filter @unpile/worker run types`, replace every `<domain>` in the docs, and commit `chore(worker): set the intake domain`.
 
 **Acceptance criteria:** AC1.6, AC5.1, AC5.2, AC5.3, AC5.4, AC5.5 and AC5.6.

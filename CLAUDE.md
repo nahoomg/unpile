@@ -73,7 +73,7 @@ Docs, read by path (don't @-import them): spec `docs/SPEC.md`, phases `docs/PLAN
 
 ## Known gotchas
 - iOS delivers web push only to a Home Screen web app (iOS 16.4+), and every push must show a notification. Home Screen apps also have storage separate from Safari, so users should install before they use the app.
-- In `email()`, `message.raw` is a one-shot stream. Reject with `message.setReject(reason)`. To test locally, POST the raw RFC 5322 message (with a `Message-ID`) to `/cdn-cgi/handler/email?from=<sender>&to=<recipient>`.
+- In `email()`, `message.raw` is a one-shot stream. Reject with `message.setReject(reason)`. To test locally, POST the raw RFC 5322 message (with a `Message-ID`) to `/cdn-cgi/local/email?from=<sender>&to=<recipient>` (wrangler 4.169; older releases used `/cdn-cgi/handler/email`). A rejection answers 400 "Worker rejected email with the following reason: …".
 - Static assets answer before the Worker does, so `assets.run_worker_first` must list `/api/*` and `/__scheduled`.
 - `@cloudflare/vitest-pool-workers` is deprecated. Use `@cloudflare/vitest-plugin` (`cloudflareTest()`) and import from `cloudflare:test`. It fails when `apps/web/dist` is missing, so the worker's Vitest config creates a placeholder.
 - `@hpke/core` can't open with a lone non-extractable private key. Pass `{ privateKey, publicKey }` as `recipientKey`, and import public keys as extractable.
