@@ -1,10 +1,13 @@
 // App-wide reactive state shared by the screens.
 
-import type { Failure, FlowHooks } from "./flow.ts";
+import type { Failure, FlowHooks, Notice } from "./flow.ts";
 
 export const ui = $state({
   progress: null as { text: string; pct: number } | null,
   failures: [] as Failure[],
+  notice: null as Notice | null,
+  online: typeof navigator === "undefined" ? true : navigator.onLine,
+  updateReady: false,
   /** Bumped whenever stored documents or items change. */
   version: 0,
 });
@@ -19,8 +22,22 @@ export const hooks: FlowHooks = {
   changed: () => {
     ui.version++;
   },
+  notice: (notice) => {
+    ui.notice = notice;
+  },
 };
 
 export function dropFailure(id: string): void {
   ui.failures = ui.failures.filter((f) => f.id !== id);
+}
+
+let reload: (() => void) | null = null;
+
+export function setUpdateHandler(handler: () => void): void {
+  reload = handler;
+  ui.updateReady = true;
+}
+
+export function applyUpdate(): void {
+  reload?.();
 }

@@ -1,7 +1,7 @@
 // IndexedDB (SPEC §8.3): database `unpile`, version 1. CryptoKeys are stored by structured clone.
 
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { DocumentRecord, ItemRecord, OutboxEntry, PageImage } from "./types.ts";
+import type { DocumentRecord, Item, OutboxEntry, PageImage } from "./types.ts";
 
 export interface IdentityRecord {
   recoveryCode: string;
@@ -79,7 +79,7 @@ interface UnpileDB extends DBSchema {
   pageImages: { key: [string, number]; value: PageImage };
   items: {
     key: string;
-    value: ItemRecord;
+    value: Item;
     indexes: { state: string; mergeKey: string; senderKey: string };
   };
   outbox: { key: string; value: OutboxEntry };

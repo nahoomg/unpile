@@ -1,37 +1,76 @@
 <script lang="ts">
+  import { localDate } from "@unpile/core";
   import CaptureSheet from "../components/CaptureSheet.svelte";
-  import DocumentView from "../components/DocumentView.svelte";
+  import ItemCard from "../components/ItemCard.svelte";
   import ProgressCard from "../components/ProgressCard.svelte";
   import { openCamera, openFilePicker } from "../lib/capture.ts";
+  import { getIdentity } from "../lib/db.ts";
+  import { appEnv } from "../lib/env.ts";
   import { addLetter, sampleFile } from "../lib/flow.ts";
-  import { listDocuments } from "../lib/store.ts";
+  import { groupItems, type Groups } from "../lib/groups.ts";
+  import { listItems } from "../lib/items-store.ts";
   import { fmt, S } from "../lib/strings.ts";
-  import type { DocumentRecord } from "../lib/types.ts";
-  import { dropFailure, hooks, ui } from "../lib/ui.svelte.ts";
+  import type { DocumentSource, Item } from "../lib/types.ts";
+  import { applyUpdate, dropFailure, hooks, ui } from "../lib/ui.svelte.ts";
 
   let sheetOpen = $state(false);
-  let docs: DocumentRecord[] = $state([]);
+  let items: Item[] = $state([]);
   let loaded = $state(false);
+  let needsCodeBanner = $state(false);
 
   $effect(() => {
     const version = ui.version;
-    void listDocuments().then((list) => {
+    void (async () => {
+      const [list, identity] = await Promise.all([listItems(), getIdentity()]);
       if (version !== ui.version) return;
-      docs = list;
+      items = list;
+      needsCodeBanner = identity?.registeredAt != null && identity.codeSavedAt == null;
       loaded = true;
-    });
+    })();
   });
 
-  function read(files: File[], source: "camera" | "file" | "sample" | "email"): void {
-    void addLetter(files, source, hooks);
+  const groups: Groups = $derived(groupItems(items, localDate(new Date())));
+  const open = $derived(
+    groups.overdue.length + groups.thisWeek.length + groups.later.length + groups.noDate.length,
+  );
+  const sections = $derived(
+    [
+      { id: "overdue", title: S.overdue, list: groups.overdue },
+      { id: "this-week", title: S.thisWeek, list: groups.thisWeek },
+      { id: "later", title: S.later, list: groups.later },
+      { id: "no-date", title: S.noDate, list: groups.noDate },
+    ].filter((s) => s.list.length > 0),
+  );
+
+  function read(files: File[], source: DocumentSource): void {
+    void addLetter(files, source, hooks, appEnv);
   }
 
   async function sample(): Promise<void> {
     read([await sampleFile()], "sample");
   }
-
-  const empty = $derived(loaded && docs.length === 0 && ui.progress === null);
 </script>
+
+<div class="banners">
+  {#if !ui.online}
+    <p class="banner" role="status">{S.offline}</p>
+  {/if}
+  {#if ui.notice === "ai_paused"}
+    <p class="banner" role="status">{S.aiPaused}</p>
+  {/if}
+  {#if ui.updateReady}
+    <div class="banner" role="status">
+      <span>{S.updateBanner}</span>
+      <button class="btn small" type="button" onclick={applyUpdate}>{S.reload}</button>
+    </div>
+  {/if}
+  {#if needsCodeBanner}
+    <div class="banner" role="status">
+      <span>{S.recoveryBanner}</span>
+      <a class="btn small" href="#/settings">{S.saveCode}</a>
+    </div>
+  {/if}
+</div>
 
 {#if ui.progress !== null}
   <ProgressCard text={ui.progress.text} pct={ui.progress.pct} />
@@ -64,7 +103,7 @@
   </div>
 {/each}
 
-{#if empty}
+{#if loaded && open === 0 && ui.progress === null}
   <section class="empty" aria-labelledby="empty-title">
     <svg class="art" viewBox="0 0 120 96" aria-hidden="true">
       <rect
@@ -98,24 +137,29 @@
     <h1 id="empty-title">{S.emptyTitle}</h1>
     <p>{S.emptyText}</p>
     <div class="empty-actions">
-      <button class="btn primary" type="button" onclick={openCamera}>
-        {S.takePhoto}
-      </button>
+      <button class="btn primary" type="button" onclick={openCamera}>{S.takePhoto}</button>
       <button class="btn" type="button" onclick={openFilePicker}>{S.chooseFile}</button>
       <button class="btn" type="button" onclick={sample}>{S.trySample}</button>
     </div>
   </section>
-{:else if docs.length > 0}
-  <h2 class="group">{S.letters}</h2>
-  {#each docs as doc (doc.id)}
-    <article class="card letter">
-      <h3>{doc.source === "sample" ? S.sampleName : doc.name}</h3>
-      <p class="meta">
-        {doc.pages.length === 1 ? S.onePage : fmt(S.pageCount, { n: doc.pages.length })}
-      </p>
-      <DocumentView {doc} />
-    </article>
-  {/each}
+{/if}
+
+{#each sections as section (section.id)}
+  <section aria-labelledby={`group-${section.id}`}>
+    <h2 class="group" id={`group-${section.id}`}>{section.title}</h2>
+    {#each section.list as item (item.id)}
+      <ItemCard {item} />
+    {/each}
+  </section>
+{/each}
+
+{#if groups.done.length > 0}
+  <details class="done">
+    <summary>{fmt(S.doneGroup, { n: groups.done.length })}</summary>
+    {#each groups.done as item (item.id)}
+      <ItemCard {item} />
+    {/each}
+  </details>
 {/if}
 
 <button
@@ -131,6 +175,14 @@
 <CaptureSheet bind:open={sheetOpen} onLetter={read} onSample={sample} />
 
 <style>
+  .banners {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+  .banners .banner {
+    margin: 0;
+  }
   .empty {
     text-align: center;
     padding: var(--space-10) var(--space-4) var(--space-6);
@@ -169,19 +221,22 @@
     gap: var(--space-2);
   }
   .group {
-    font-size: 17px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--ink-2);
     margin: var(--space-5) 0 var(--space-2);
   }
-  .letter {
-    margin-bottom: var(--space-3);
+  .done {
+    margin-top: var(--space-5);
   }
-  .letter h3 {
-    font-size: 17px;
-  }
-  .meta {
+  .done summary {
+    cursor: pointer;
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-weight: 600;
     color: var(--ink-2);
-    margin: var(--space-1) 0 var(--space-3);
   }
   .failure {
     margin: var(--space-3) 0;

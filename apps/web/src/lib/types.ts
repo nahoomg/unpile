@@ -1,7 +1,8 @@
 // Records the app stores on the device (SPEC §6.5, §8.3).
 
-/** [x0, y0, x1, y1] in 0–1 page coordinates. */
-export type Box = [number, number, number, number];
+import type { Box, Extraction, Item, Span } from "@unpile/core";
+
+export type { Box, Item, Span };
 
 export interface PageWord {
   text: string;
@@ -17,14 +18,6 @@ export interface PageText {
   width: number;
   height: number;
   lines: PageLine[];
-}
-
-/** One OCR word or PDF text item, located in the document text. */
-export interface Span {
-  start: number;
-  end: number;
-  page: number;
-  box: Box;
 }
 
 export type DocumentSource = "camera" | "file" | "email" | "sample";
@@ -51,8 +44,8 @@ export interface DocumentRecord {
   hasImages: boolean;
   mode: ReadingMode | null;
   email: EmailMeta | null;
-  /** The extraction result (Phase 3/4); unknown until then. */
-  result: unknown;
+  /** The extraction result, once the letter has been read for actions. */
+  result: Extraction | null;
 }
 
 export interface PageImage {
@@ -61,13 +54,6 @@ export interface PageImage {
   blob: Blob;
   width: number;
   height: number;
-}
-
-export interface ItemRecord {
-  id: string;
-  state: "open" | "done" | "dismissed";
-  mergeKey: string;
-  senderKey: string;
 }
 
 export interface OutboxEntry {

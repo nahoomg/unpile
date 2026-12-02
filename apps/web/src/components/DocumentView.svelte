@@ -1,65 +1,23 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
-  import { pageImages } from "../lib/store.ts";
-  import { fmt, S } from "../lib/strings.ts";
+  import { S } from "../lib/strings.ts";
   import type { DocumentRecord } from "../lib/types.ts";
 
   let { doc }: { doc: DocumentRecord } = $props();
 
-  let urls: string[] = $state([]);
-
-  $effect(() => {
-    const id = doc.id;
-    let cancelled = false;
-    void pageImages(id).then((images) => {
-      if (cancelled) return;
-      for (const url of urls) URL.revokeObjectURL(url);
-      urls = images.sort((a, b) => a.page - b.page).map((image) => URL.createObjectURL(image.blob));
-    });
-    return () => {
-      cancelled = true;
-    };
-  });
-
-  onDestroy(() => {
-    for (const url of urls) URL.revokeObjectURL(url);
-  });
-
   const pageTexts = $derived(doc.text.split("\n\f\n"));
 </script>
 
-<div class="doc">
-  {#if doc.truncated}
-    <p class="note">{S.partlyRead}</p>
-  {/if}
-  {#each urls as url, i (url)}
-    <img
-      src={url}
-      alt={fmt(S.pageOf, { n: i + 1, total: urls.length })}
-      data-testid="page-image"
-      loading="lazy"
-    />
+{#if doc.truncated}
+  <p class="note">{S.partlyRead}</p>
+{/if}
+<details class="text">
+  <summary>{S.letterText}</summary>
+  {#each pageTexts as text, i (i)}
+    <pre data-testid="letter-text">{text}</pre>
   {/each}
-  <details>
-    <summary>{S.letterText}</summary>
-    {#each pageTexts as text, i (i)}
-      <pre data-testid="letter-text">{text}</pre>
-    {/each}
-  </details>
-</div>
+</details>
 
 <style>
-  .doc {
-    display: grid;
-    gap: var(--space-3);
-  }
-  img {
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-s);
-    background: #fff;
-  }
   summary {
     cursor: pointer;
     min-height: var(--tap);
