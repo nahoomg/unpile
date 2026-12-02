@@ -477,19 +477,19 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** v1.0.0 is deployed, documented and ready for the Jan 5 launch. The full §15.2 scenario passes in CI, the app is accessible and works offline, and the README, demo script and launch posts are ready.
 
 **Tasks**
-- [ ] Hardening. Commit each fix as a `fix:` commit with a regression test:
+- [x] Hardening. Commit each fix as a `fix:` commit with a regression test:
   - run the SPEC §9.3 greps, and ask the reviewer to audit all of `apps/` and `packages/` against SPEC §9;
   - check every screen's empty, loading and error states against §10.2;
   - make sure no spec records a CSP violation (AC7.1);
   - lazy-load the OCR and PDF modules, so the first load stays small. Report the `dist` sizes in the PR.
-- [ ] `e2e/main-flow.spec.ts` (all 14 steps of §15.2), `e2e/a11y.spec.ts` (AC7.5, using `@axe-core/playwright` on Home empty and with items, Item, Settings and Privacy) and `e2e/offline.spec.ts`. The offline spec covers AC7.6: load the app, go offline with `context.setOffline(true)`, reload, see the items, add a photo (basic mode plus outbox), go back online, and watch the extraction complete.
-- [ ] `e2e/demo.spec.ts`: skipped unless `RECORD_DEMO=1`. It records the sample flow as video at the Pixel 7 size, into `docs/media/demo.webm`.
+- [x] `e2e/main-flow.spec.ts` (all 14 steps of §15.2), `e2e/a11y.spec.ts` (AC7.5, using `@axe-core/playwright` on Home empty and with items, Item, Settings and Privacy) and `e2e/offline.spec.ts`. The offline spec covers AC7.6: load the app, go offline with `context.setOffline(true)`, reload, see the items, add a photo (basic mode plus outbox), go back online, and watch the extraction complete.
+- [x] `e2e/demo.spec.ts`: skipped unless `RECORD_DEMO=1`. It records the sample flow as video at the Pixel 7 size, into `docs/media/demo.webm`.
 - [ ] Ask the human to record the demo:
   1. `RECORD_DEMO=1 pnpm exec playwright test e2e/demo.spec.ts`.
   2. `ffmpeg -i docs/media/demo.webm -vf "fps=12,scale=420:-1:flags=lanczos" -loop 0 docs/media/demo.gif`.
   3. Film the phone video for the posts separately.
-- [ ] `NOTICE`: list each bundled third-party asset and its license, from `pnpm licenses list --prod`: tesseract.js, tesseract.js-core, the language data, pdf.js, postal-mime, idb, `@hpke/core`, `@noble/*` and Workbox.
-- [ ] README:
+- [x] `NOTICE`: list each bundled third-party asset and its license, from `pnpm licenses list --prod`: tesseract.js, tesseract.js-core, the language data, pdf.js, postal-mime, idb, `@hpke/core`, `@noble/*` and Workbox.
+- [x] README:
   - the name, a one-line pitch, the GIF (`docs/media/demo.gif`) and the live link (`https://<domain>`);
   - installing on Android, iPhone (Home Screen) and Linux desktop;
   - how it works: the §11.1 Mermaid diagram, and how checking works (quotes, highlights, statuses);
@@ -497,12 +497,12 @@ Each `feat` commit includes the tests for what it adds.
   - limits and costs (§5.7, §13.3);
   - a self-hosting guide (§13.1, condensed), and a developer quickstart (`pnpm install && pnpm dev`; the sample works with no keys);
   - the roadmap (§3.3), contributing and the license.
-- [ ] Launch kit in `docs/launch/`:
+- [x] Launch kit in `docs/launch/`:
   - `demo-script.md`: a 30-second shot list. Open the link, try the sample, tap the IBAN and see its highlight, copy it, set a reminder; then a real letter on a phone;
   - `x-thread.md`: 6–8 posts. The hook, the problem, the GIF, how checking works, the privacy architecture, open source and self-hosting, the link;
   - `linkedin.md`, `show-hn.md` (a title and the first comment) and `reddit-selfhosted.md`;
   - `release-notes.md`, for v1.0.0.
-- [ ] Set `VERSION` in `packages/core/src/version.ts` and the root `package.json` version to `1.0.0`. In CHANGELOG, rename `Unreleased` to `1.0.0 - 2026-12-21`.
+- [x] Set `VERSION` in `packages/core/src/version.ts` and the root `package.json` version to `1.0.0`. In CHANGELOG, rename `Unreleased` to `1.0.0 - 2026-12-21`.
 - [ ] Release, after the human merges this PR (a short follow-up session):
   1. The human deploys (§13.2) and runs §15.3 on the deployed app.
   2. On an up-to-date main: `git tag -a v1.0.0 -m "v1.0.0"` and `git push origin v1.0.0`.
