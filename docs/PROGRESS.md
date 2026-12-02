@@ -31,3 +31,17 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** GitHub isn't set up yet. Creating the public repo, pushing, the merge-commit-only setting, CI on a PR and branch protection wait for the human's go-ahead.
 - **Usage:** not limited.
 - **Exact next step:** Phase 1 on `phase-1-identity` (stacked on `phase-0-scaffold` until the repo exists).
+
+### 2026-12-02 — Phase 1: identity, signed API and the push spike — session 1
+- **Done:** core Crockford base32, recovery codes, key derivation, request signing, API validators, RFC 8291 encryption, VAPID and HPKE sealing (`d7b4b96`..`db13dd2`); Worker registration with Turnstile, signed auth, status, push, reminders, cron sender and test routes (`93ad729`); web IndexedDB store, identity, signed API client, notification settings, test reminder, service-worker push handling and restore (`c4a8227`, `11ac001`); VAPID key script and ADR 0003.
+- **Verification:** `pnpm exec vitest run --project core` passes, including AC1.3, AC1.4 (the §9.2 vector) and AC6.1 (the RFC 8291 Appendix A vector, plus `http_ece` decryption); `--project worker` passes AC1.2 (server side), AC1.5, AC6.3, AC6.4 and AC7.7 for registration and push; `pnpm run vapid-keys` prints an 87-character key starting with `B` and a JWK line; `pnpm exec playwright test e2e/notifications.spec.ts` 2 passed; `pnpm run check` exits 0 (65 tests).
+- **Decisions and why:**
+  - `push.state` `expired` is stored without a schema change: a 404/410 clears `push_endpoint` but keeps `newmail_payload`, while `DELETE /api/push` clears both.
+  - `DELETE /api/push` also deletes the device's reminders, because they can't be delivered.
+  - The test notification's send time uses the server-time offset (it's relative); due reminders use local time.
+  - The app reads notification permission from the Permissions API first. Headless Chromium reports `Notification.permission` as `denied` even when granted, and real browsers agree with the Permissions API.
+  - The review ran inline (invariant greps and a read-through) rather than as a subagent.
+- **Deviations from the spec:** planned worker commits 4 and 5 are one commit (`93ad729`), because the auth tests use the reminder routes. `http_ece` is also a root devDependency, for decrypting stub-push payloads in e2e.
+- **Open issues:** the human steps in SPEC §13.1 (Cloudflare, VAPID secret, Turnstile, contact address) and the AC6.8 phone test are pending, so `chore(worker): set production database and public keys` isn't made yet.
+- **Usage:** not limited.
+- **Exact next step:** Phases 2 and 3 on `phase-2-reading` and `phase-3-extraction`.
