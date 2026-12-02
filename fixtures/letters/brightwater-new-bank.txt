@@ -1,0 +1,18 @@
+Brightwater Utilities Ltd
+1 Example Quay, Dublin 2, Ireland
+
+Alex Murphy
+14 Sample Street
+Cork
+
+Invoice date: 20 December 2026
+Invoice number: 4502-0107
+
+Your gas bill for November 2026
+
+Amount due: €126.50
+Please pay by 10 January 2027.
+
+Our bank details have changed. Please pay to:
+IBAN: GB33 BUKB 2020 1555 5555 55
+Reference: 4502-0107
