@@ -45,3 +45,16 @@ Append one entry per session, newest at the bottom. Keep each entry short and fa
 - **Open issues:** the human steps in SPEC §13.1 (Cloudflare, VAPID secret, Turnstile, contact address) and the AC6.8 phone test are pending, so `chore(worker): set production database and public keys` isn't made yet.
 - **Usage:** not limited.
 - **Exact next step:** Phases 2 and 3 on `phase-2-reading` and `phase-3-extraction`.
+
+### 2026-12-02 — Phase 2: capture and on-device reading — session 1
+- **Done:** fictional letters, mail and the fixture renderer; on-device reading of photos (EXIF orientation, ≤2,000 px, JPEG pages) and PDFs (pdf.js text with item boxes, OCR when a page has no text layer, 1,240 px page renders); self-hosted tesseract.js OCR with word boxes; text assembly with spans and the 12,000-character cut; the capture sheet with multi-page photos, the progress card, error cards with **Try again** and **Discard**, and the letters list with page images and a "Letter text" disclosure.
+- **Verification:** `pnpm run fixtures` writes 4 PDFs, 4 `.txt`, 2 PNGs, the scanned PDF and 2 `.eml`; `grep -c "IE29 AIBK 9311 5212 3456 78" fixtures/letters/brightwater-bill.txt` is `1`; `ls apps/web/public/ocr/core apps/web/public/ocr/lang` lists the `tesseract-core*` files and both language files; `pnpm exec vitest run --project web` passes; `pnpm exec playwright test e2e/reading.spec.ts` 6 passed (AC2.1–AC2.5 and the `/ocr/*` headers); `pnpm run check` exits 0 (74 tests); `pnpm run e2e` 11 passed.
+- **Decisions and why:**
+  - pdf.js 6 removed `convertToViewportRectangle` and `isEvalSupported`; item boxes convert both corners with `convertToViewportPoint`.
+  - Items on one PDF line join with a space only when there's a horizontal gap, so split runs don't gain spaces inside words.
+  - A corrupt PDF shows its own message ("Unpile couldn't open this PDF.").
+  - The empty state shows the three capture buttons (SPEC §10.2); they share the sheet's file inputs through `lib/capture.ts`.
+- **Deviations from the spec:** planned commit 2 (`build(web): copy self-hosted OCR assets`) has no changes, because Phase 0 already added `scripts/copy-ocr-assets.ts`.
+- **Open issues:** none.
+- **Usage:** not limited.
+- **Exact next step:** Phase 3 on `phase-3-extraction`.
