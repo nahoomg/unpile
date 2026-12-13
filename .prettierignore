@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+**/*.md
+**/dist
+**/.wrangler
+apps/web/public/ocr
+apps/worker/worker-configuration.d.ts
+fixtures
+playwright-report
+test-results
