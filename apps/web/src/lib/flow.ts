@@ -118,8 +118,13 @@ function itemsFrom(doc: DocumentRecord, result: Extraction, mode: ItemMode, env:
   });
 }
 
-async function addToOutbox(docId: string, env: FlowEnv): Promise<void> {
-  const entry: OutboxEntry = { docId, attempts: 0, nextTryAt: env.now() + OUTBOX_RETRY_MS };
+/** A letter that failed only because the device was offline retries as soon as it's back. */
+async function addToOutbox(docId: string, env: FlowEnv, retryNow: boolean): Promise<void> {
+  const entry: OutboxEntry = {
+    docId,
+    attempts: 0,
+    nextTryAt: retryNow ? env.now() : env.now() + OUTBOX_RETRY_MS,
+  };
   await (await db()).put("outbox", entry);
 }
 
@@ -162,8 +167,9 @@ export async function processDocument(
       const code = err instanceof ApiError ? err.code : "network";
       result = basicExtract(doc.text, today(env));
       mode = "basic";
-      if (RETRYABLE.has(code)) await addToOutbox(doc.id, env);
-      hooks.notice(code === "offline" || code === "network" ? "offline" : "ai_paused");
+      const offline = code === "offline" || code === "network";
+      if (RETRYABLE.has(code)) await addToOutbox(doc.id, env, offline);
+      hooks.notice(offline ? "offline" : "ai_paused");
     }
   }
   hooks.progress(S.checking, 100);

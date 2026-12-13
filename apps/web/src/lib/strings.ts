@@ -282,6 +282,7 @@ export const S = {
   restoreExplain:
     "Enter the recovery code you saved. This device takes over your email address and reminders, and the old device stops getting them.",
   restoreLabel: "Recovery code",
+  restorePlaceholder: "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX",
   restoreButton: "Restore",
   restoring: "Restoring…",
   restoreBadCode: "That code isn't right. Check each character and try again.",
