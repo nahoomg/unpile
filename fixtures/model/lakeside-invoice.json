@@ -1,0 +1,41 @@
+{
+  "match": [
+    "lakeside internet"
+  ],
+  "result": {
+    "language": "de",
+    "documentType": "bill",
+    "sender": {
+      "value": "Lakeside Internet GmbH",
+      "quote": "Lakeside Internet GmbH"
+    },
+    "summary": "Internet bill for December 2026: pay €39.99 by 5 January 2027.",
+    "actions": [
+      {
+        "kind": "pay",
+        "title": "Pay the December internet bill",
+        "payee": {
+          "value": "Lakeside Internet GmbH",
+          "quote": "Lakeside Internet GmbH"
+        },
+        "amount": {
+          "value": "39.99",
+          "currency": "EUR",
+          "quote": "Rechnungsbetrag: 39,99 €"
+        },
+        "dueDate": {
+          "value": "2027-01-05",
+          "quote": "Zahlbar bis: 05.01.2027"
+        },
+        "iban": {
+          "value": "DE89370400440532013000",
+          "quote": "IBAN: DE89 3704 0044 0532 0130 00"
+        },
+        "reference": {
+          "value": "RE-2026-1207",
+          "quote": "Verwendungszweck: RE-2026-1207"
+        }
+      }
+    ]
+  }
+}

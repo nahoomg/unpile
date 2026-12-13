@@ -8,6 +8,8 @@ export interface Deps {
   fetch: (input: Request | string | URL, init?: RequestInit) => Promise<Response>;
   /** Milliseconds since the epoch. */
   now: () => number;
+  /** Tests shorten the Gemini timeout (default 25 s). */
+  geminiTimeoutMs?: number;
 }
 
 export interface Device {

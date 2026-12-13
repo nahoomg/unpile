@@ -41,7 +41,14 @@ export interface Clock {
 
 export type FetchFn = Deps["fetch"];
 
-export function makeApp(opts: { clock?: Clock; fetch?: FetchFn; env?: Partial<Env> } = {}): {
+export interface AppOptions {
+  clock?: Clock;
+  fetch?: FetchFn;
+  env?: Partial<Env>;
+  geminiTimeoutMs?: number;
+}
+
+export function makeApp(opts: AppOptions = {}): {
   call: (req: Request) => Promise<Response>;
   app: ReturnType<typeof createApp>;
   env: Env;
@@ -51,6 +58,7 @@ export function makeApp(opts: { clock?: Clock; fetch?: FetchFn; env?: Partial<En
   const app = createApp({
     fetch: opts.fetch ?? (() => Promise.reject(new Error("no network in tests"))),
     now: () => clock.ms,
+    ...(opts.geminiTimeoutMs === undefined ? {} : { geminiTimeoutMs: opts.geminiTimeoutMs }),
   });
   const testEnv = { ...env, ...opts.env } as Env;
   return {

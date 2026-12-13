@@ -1,0 +1,42 @@
+{
+  "match": [
+    "brightwater utilities",
+    "invoice date: 15 december 2026"
+  ],
+  "result": {
+    "language": "en",
+    "documentType": "bill",
+    "sender": {
+      "value": "Brightwater Utilities Ltd",
+      "quote": "Brightwater Utilities Ltd"
+    },
+    "summary": "Electricity bill for November 2026: pay €84.20 by 14 January 2027.",
+    "actions": [
+      {
+        "kind": "pay",
+        "title": "Pay the November electricity bill",
+        "payee": {
+          "value": "Brightwater Utilities Ltd",
+          "quote": "Brightwater Utilities Ltd"
+        },
+        "amount": {
+          "value": "84.20",
+          "currency": "EUR",
+          "quote": "Amount due: €84.20"
+        },
+        "dueDate": {
+          "value": "2027-01-14",
+          "quote": "Please pay by 14 January 2027."
+        },
+        "iban": {
+          "value": "IE29AIBK93115212345678",
+          "quote": "IBAN: IE29 AIBK 9311 5212 3456 78"
+        },
+        "reference": {
+          "value": "4471-0093",
+          "quote": "Reference: 4471-0093"
+        }
+      }
+    ]
+  }
+}
