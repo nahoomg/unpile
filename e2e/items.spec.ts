@@ -1,19 +1,6 @@
 import type { Page } from "@playwright/test";
 import { apiRequests, expect, offOrigin, test } from "./fixtures.ts";
-
-const LETTERS = "fixtures/letters";
-type Files = Parameters<import("@playwright/test").FileChooser["setFiles"]>[0];
-
-async function choose(page: Page, files: Files): Promise<void> {
-  await page.getByRole("button", { name: "Add a letter" }).click();
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("dialog").getByRole("button", { name: "Choose a file" }).click();
-  await (await chooser).setFiles(files);
-}
-
-async function home(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Unpile", exact: true }).click();
-}
+import { cards, choose, home, LETTERS } from "./helpers.ts";
 
 async function outbox(page: Page): Promise<string[]> {
   return page.evaluate(
@@ -34,7 +21,6 @@ async function outbox(page: Page): Promise<string[]> {
   );
 }
 
-const cards = (page: Page) => page.getByTestId("item-card");
 const found = (page: Page) => page.getByText("✓ Found in the letter", { exact: true });
 
 test("§15.2 steps 1–7: the sample, checked fields, merging and the IBAN warning", async ({
