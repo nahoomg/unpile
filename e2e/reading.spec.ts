@@ -30,9 +30,9 @@ async function choose(page: Page, files: Files): Promise<void> {
 }
 
 async function letterText(page: Page): Promise<string> {
-  const letter = page.locator("article.letter").first();
-  await letter.getByText("Letter text").click();
-  return (await letter.getByTestId("letter-text").allInnerTexts()).join("\n");
+  await page.getByTestId("item-card").first().click();
+  await page.getByText("Letter text").first().click();
+  return (await page.getByTestId("letter-text").allInnerTexts()).join("\n");
 }
 
 async function storedDocs(page: Page): Promise<Array<{ text: string; pages: number }>> {
@@ -60,15 +60,16 @@ async function storedDocs(page: Page): Promise<Array<{ text: string; pages: numb
 }
 
 function expectFullProgress(seen: string[], total: number): void {
-  expect(seen[0]).toMatch(new RegExp(`^Reading page 1 of ${total}… 0%$`));
-  expect(seen.at(-1)).toMatch(/… 100%$/);
+  const reading = seen.filter((t) => t.startsWith("Reading page"));
+  expect(reading[0]).toMatch(new RegExp(`^Reading page 1 of ${total}… 0%$`));
+  expect(reading.at(-1)).toMatch(new RegExp(`^Reading page ${total} of ${total}… 100%$`));
 }
 
 test("AC2.1 reads a PDF's text layer with pdf.js, without OCR", async ({ page, watch }) => {
   await recordProgress(page);
   await page.goto("/");
   await choose(page, `${LETTERS}/brightwater-bill.pdf`);
-  await expect(page.locator("article.letter")).toHaveCount(1);
+  await expect(page.getByTestId("item-card")).toHaveCount(1);
   const text = await letterText(page);
   expect(text).toContain("Brightwater Utilities Ltd");
   expect(text).toContain("IE29 AIBK 9311 5212 3456 78");
@@ -82,7 +83,7 @@ test("AC2.2 reads a photo with the self-hosted OCR", async ({ page, watch }) => 
   await page.goto("/");
   await choose(page, `${LETTERS}/brightwater-bill.png`);
   await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
-  await expect(page.locator("article.letter")).toHaveCount(1, { timeout: 90_000 });
+  await expect(page.getByTestId("item-card")).toHaveCount(1, { timeout: 90_000 });
   const text = await letterText(page);
   expect(text).toContain("Brightwater");
   expect(text).toContain("84.20");
@@ -101,10 +102,10 @@ test("AC2.3 joins two photos into one letter with a page break", async ({ page }
   await (await chooser).setFiles(`${LETTERS}/brightwater-bill.png`);
   await expect(dialog.getByText("2 pages ready")).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
-  const letter = page.locator("article.letter");
-  await expect(letter).toHaveCount(1, { timeout: 120_000 });
-  await expect(letter.getByText("2 pages")).toBeVisible();
-  await expect(letter.getByTestId("page-image")).toHaveCount(2);
+  const card = page.getByTestId("item-card");
+  await expect(card).toHaveCount(1, { timeout: 120_000 });
+  await card.click();
+  await expect(page.getByRole("img", { name: /^Page \d of 2$/ })).toHaveCount(2);
   const [doc] = await storedDocs(page);
   expect(doc?.pages).toBe(2);
   expect(doc?.text.split("\n\f\n")).toHaveLength(2);
@@ -153,7 +154,7 @@ test("AC2.4 shows its own error for each bad input and creates nothing", async (
     await alert.getByRole("button", { name: "Discard" }).click();
     await expect(alert).toHaveCount(0);
   }
-  await expect(page.locator("article.letter")).toHaveCount(0);
+  await expect(page.getByTestId("item-card")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Nothing to do" })).toBeVisible();
   expect(await storedDocs(page)).toEqual([]);
 });
@@ -161,7 +162,7 @@ test("AC2.4 shows its own error for each bad input and creates nothing", async (
 test("AC2.5 renders and OCRs a PDF without a text layer", async ({ page, watch }) => {
   await page.goto("/");
   await choose(page, `${LETTERS}/brightwater-bill-scanned.pdf`);
-  await expect(page.locator("article.letter")).toHaveCount(1, { timeout: 90_000 });
+  await expect(page.getByTestId("item-card")).toHaveCount(1, { timeout: 90_000 });
   const text = await letterText(page);
   expect(text).toContain("Brightwater");
   expect(text).toContain("84.20");

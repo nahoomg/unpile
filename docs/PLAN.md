@@ -303,20 +303,20 @@ Each `feat` commit includes the tests for what it adds.
 **Goal:** a letter becomes a checked item on Home. Every field is matched against the letter and highlighted, follow-up letters merge, changed bank details raise a warning, and the sample delivers the 30-second magic moment.
 
 **Tasks**
-- [ ] `packages/core`:
+- [x] `packages/core`:
   - `normalize.ts`: NFKC, lower case, whitespace runs, soft hyphens, and the offset map back to the original text;
   - `fuzzy.ts`: `findQuote` (§5.3, step 1);
   - `verify.ts`: `verifyField` (§5.3);
   - `items.ts`: `buildItems` (§5.5), with highlight boxes from spans (§6.5);
   - `dedupe.ts`: sender key, merge key, merging, and the IBAN warning (§5.5).
-- [ ] `apps/web/src/lib/flow.ts` turns a stored document into items:
+- [x] `apps/web/src/lib/flow.ts` turns a stored document into items:
   - The first own letter calls `ensureIdentity()` (AC1.2's trigger).
   - Private mode runs basic mode. Otherwise it calls `/api/extract` with the locale from settings, then `buildItems`.
   - On 503, 429, 502, a network error or offline, it runs basic mode, labels the document **Read on this device**, and adds it to the outbox.
   - The outbox retries on `online`, on focus and on start: at most once per 15 minutes per document, up to 5 attempts. A successful retry replaces basic fields with checked ones, keeping anything the user confirmed or edited.
   - It merges new items into IndexedDB (§5.5), and calls `navigator.storage.persist()` after the first item.
-- [ ] Run `pnpm run fixtures` again, so `src/sample/brightwater-bill.reading.json` exists. **Try a sample letter** OCRs the sample PNG and checks the saved reading against that text, without calling the API or creating an identity (mode `sample`, with the sample label from §10.3).
-- [ ] UI:
+- [x] Run `pnpm run fixtures` again, so `src/sample/brightwater-bill.reading.json` exists. **Try a sample letter** OCRs the sample PNG and checks the saved reading against that text, without calling the API or creating an identity (mode `sample`, with the sample label from §10.3).
+- [x] UI:
   - Home: the grouped list by local date (§10.1), computed by a pure `lib/groups.ts`, and `components/ItemCard.svelte`:
     - payee;
     - amount, with `Intl.NumberFormat` (currency style);
@@ -329,7 +329,7 @@ Each `feat` commit includes the tests for what it adds.
     - the IBAN warning with **Dismiss**, history, letters, the summary, **Mark done** (which also deletes the item's `due-<itemId>-*` reminders on the server) and **Delete**, with a confirmation.
   - Copy formats: IBAN without spaces, reference as printed, amount as `84.20` (AC4.8).
   - **Settings → Reading:** OCR languages and **Private mode**.
-- [ ] `e2e/items.spec.ts`: §15.2 steps 1–7, 11 and 12, and AC4.9. For AC4.9, route `/api/extract` to return a result whose summary is `<img src=x onerror=alert(1)>`, and assert the literal text shows and no dialog opens.
+- [x] `e2e/items.spec.ts`: §15.2 steps 1–7, 11 and 12, and AC4.9. For AC4.9, route `/api/extract` to return a result whose summary is `<img src=x onerror=alert(1)>`, and assert the literal text shows and no dialog opens.
 
 **Acceptance criteria:**
 - AC1.1, AC1.2 (the first-letter trigger), AC3.5 (the device side) and AC3.8;

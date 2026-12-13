@@ -1,11 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Home from "./routes/Home.svelte";
+  import Item from "./routes/Item.svelte";
   import Restore from "./routes/Restore.svelte";
   import Settings from "./routes/Settings.svelte";
+  import { appEnv } from "./lib/env.ts";
+  import { processOutbox } from "./lib/flow.ts";
   import { syncSubscription } from "./lib/push.ts";
   import { navigate, parseHash, type Route } from "./lib/router.ts";
   import { S } from "./lib/strings.ts";
+  import { hooks, ui } from "./lib/ui.svelte.ts";
 
   let route: Route = $state(parseHash(location.hash));
 
@@ -14,10 +18,30 @@
       route = parseHash(location.hash);
       window.scrollTo(0, 0);
     };
+    const retry = (): void => {
+      void processOutbox(hooks, appEnv).catch(() => undefined);
+    };
+    const onOnline = (): void => {
+      ui.online = true;
+      retry();
+    };
+    const onOffline = (): void => {
+      ui.online = false;
+    };
+    const onVisible = (): void => {
+      if (document.visibilityState === "visible") retry();
+    };
     window.addEventListener("hashchange", onHash);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisible);
     void syncSubscription().catch(() => undefined);
+    retry();
     return () => {
       window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   });
 </script>
@@ -39,6 +63,8 @@
 <main>
   {#if route.name === "home"}
     <Home />
+  {:else if route.name === "item"}
+    <Item id={route.id} />
   {:else if route.name === "settings"}
     <Settings />
   {:else if route.name === "restore"}
