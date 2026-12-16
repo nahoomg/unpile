@@ -1,0 +1,4 @@
+version: 2
+secret:
+  ignored_paths:
+    - "packages/core/test/webpush.test.ts"
